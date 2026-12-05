@@ -4,7 +4,7 @@ The approved visual reference is stored at `../../assets/shurshik_reference.png`
 It is a multi-pose concept sheet, not a separated artwork rig or a full
 front/profile/rear turnaround. Preserve it unchanged as the design authority.
 
-- `actor.py` provides deterministic acting curves and normalized controls.
+- `actor.py` provides deterministic acting clips: idle, walk, run, jump, fall, turn, look-around, point, laugh, angry, surprised, talking and grin.
 - `rig.py` maps those controls to independent artwork cels.
 - `tests/` covers acting curves, layer compositing and rig-control mapping.
 
