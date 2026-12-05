@@ -8,25 +8,40 @@ The upstream repository currently has no declared license. Until the author gran
 permission or a license is added, do not copy or redistribute upstream source code,
 assets, or substantial adaptations in a commercial production.
 
-PhotoMotion-owned code lives in clearly separated paths such as
-`photomotion/` and `characters/shurshik/`. New modules are written independently.
-Keep upstream files intact while prototyping; do not silently replace the fox or its
-shot pipeline.
+PhotoMotion-owned code lives in clearly separated paths such as `photomotion/`
+and `characters/shurshik/`. New modules are written independently. Keep upstream
+files intact while prototyping; do not silently replace the fox or its shot pipeline.
 
-## Non-negotiable character rule
+## Shurshik visual source
 
-Shurshik's approved character sheet is the visual source of truth. The animation
-actor module contains timing and normalized controls only. It is not a drawing
-model, not a rig, and not permission to redraw the character as circles or generic
-vector primitives. A renderer must consume approved artwork layers or a separately
-built, reviewed character model.
+The approved concept sheet is present at `assets/shurshik_reference.png`
+(2,316,886 bytes; PNG blob SHA
+`e90b5f5e96340091a80062c8117913fcff1367f8`). It contains multiple expressive
+poses and is the visual reference for the character. It is not a layered rig,
+turnaround sheet, or set of isolated body-part assets.
 
-## Current foundation
+The concept image must remain immutable. Before the model can be considered
+production-ready, its design needs artist-reviewed separated artwork for the
+front/three-quarter/profile/rear views and clean alpha layers for the head,
+torso, tail segments, ears, arms, legs, eyes, eyelids, brows, mouth and teeth.
+A single flattened image cannot be truthfully treated as independent anatomy.
 
-- `characters/shurshik/actor.py`: deterministic frame-addressable acting curves:
-  idle, walk, run, jump, point-and-grin, and startle.
-- `characters/shurshik/tests/test_actor.py`: standard-library regression tests.
-- Inputs are validated so zero FPS and invalid cycle lengths fail clearly.
+## Current implementation
+
+- `characters/shurshik/actor.py`: deterministic frame-addressable acting
+  curves and normalized controls. This is acting data, not a drawing model.
+- `photomotion/rig2d.py`: independently authored RGBA layer compositor with
+  pivots, per-layer affine transforms, stable z-order and premultiplied-alpha
+  compositing.
+- `characters/shurshik/rig.py`: Shurshik-specific adapter from actor controls
+  to independently movable artwork layers.
+- `characters/shurshik/tests/`: standard-library unittest coverage.
+
+The adapter intentionally refuses to initialize without separate artwork
+layers for torso, head, tail segments, ears, arms and legs. It does not draw
+generic circles or claim that the concept sheet has been rigged. Head yaw
+requires alternate reviewed drawings; a 2D affine rotation is not a substitute
+for a genuine view change.
 
 Run tests from the repository root:
 
@@ -37,21 +52,21 @@ python -m unittest discover -s characters/shurshik/tests -v
 ## Build order
 
 1. Establish a clean, independently authored PhotoMotion package and test harness.
-2. Bring in the approved Shurshik model sheet as a project asset and document its
-   provenance. The sheet is not currently present in this repository.
-3. Create a reviewed alpha mask and separate artwork layers (tail, torso, head,
-   ears, arms, legs, facial features). Avoid pretending a single flat cutout is a
-   fully articulated character.
-4. Build a rig adapter that maps actor controls to those layers, with deformation
-   and overlap tests.
-5. Implement a small forest set using original procedural environment code.
-6. Render a five-second, 24 fps shot (120 frames), inspect representative frames,
-   and only then profile CPU/GPU requirements.
-7. Add sound, dialogue timing, shot sequencing, and export after the silent shot
-   passes visual review.
+2. Keep the approved concept sheet and record its provenance.
+3. Create and review alpha masks and separate artwork layers; include a view
+   selection system for genuine head/body turns.
+4. Bind those layers to the Shurshik rig and actor controls; validate overlap,
+   silhouette and deformation at 1:1.
+5. Extend the shared acting library (idle, walk, run, jump, fall, turn,
+   look-around, point, laugh, angry, surprised, talking and grin).
+6. Build original forest environment assets and a five-second, 24 fps shot.
+7. Inspect representative frames before claiming visual or animation quality.
+8. Add sound, dialogue timing, shot sequencing and MP4 export after the silent
+   shot passes visual review.
 
 ## Quality gates
 
-A stage is complete only after a reproducible render exists and has been inspected.
-Compilation alone is not a visual quality check. Never label a placeholder or
-whole-sprite bob as finished character animation.
+A stage is complete only after a reproducible render exists and has been
+inspected. Unit tests verify geometry/compositing contracts, not artistic quality.
+Compilation alone is not a visual check. Never label a placeholder or whole-sprite
+bob as finished character animation.
