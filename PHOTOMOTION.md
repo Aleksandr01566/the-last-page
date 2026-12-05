@@ -29,7 +29,9 @@ A single flattened image cannot be truthfully treated as independent anatomy.
 ## Current implementation
 
 - `characters/shurshik/actor.py`: deterministic frame-addressable acting
-  curves and normalized controls. This is acting data, not a drawing model.
+  curves for idle, walk, run, jump, fall, turn, look-around, point, laugh,
+  angry, surprised, talking and grin. These are acting controls, not rendered
+  animation or a drawing model.
 - `photomotion/rig2d.py`: independently authored RGBA layer compositor with
   pivots, per-layer affine transforms, stable z-order and premultiplied-alpha
   compositing.
