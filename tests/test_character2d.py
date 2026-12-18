@@ -26,6 +26,30 @@ class TestCharacter2D(unittest.TestCase):
             cel = draw_character_cel(character_spec(), palette, expression)
             self.assertEqual(cel.shape, (700, 600, 4))
 
+
+    def test_head_body_shapes_and_accessories_change_design(self):
+        palette = get_palette("playful")
+        base = draw_character_cel(character_spec(), palette)
+        variants = [
+            character_spec(head_shape="oval"),
+            character_spec(head_shape="square", body_shape="square",
+                           headwear="cap", face_accessory="glasses"),
+            character_spec(body_shape="round", accessory="bowtie",
+                           face_accessory="monocle", headwear="beanie"),
+        ]
+        for spec in variants:
+            image = draw_character_cel(spec, palette)
+            self.assertFalse(np.array_equal(base, image))
+
+    def test_invalid_character_shape_and_accessory_are_rejected(self):
+        palette = get_palette("playful")
+        for spec in (character_spec(head_shape="triangle"),
+                     character_spec(body_shape="triangle"),
+                     character_spec(headwear="helmet"),
+                     character_spec(face_accessory="visor")):
+            with self.assertRaises(ValueError):
+                draw_character_cel(spec, palette)
+
     def test_invalid_expression_is_rejected(self):
         with self.assertRaises(ValueError):
             draw_character_cel(character_spec(), get_palette("bright"), "confused")
