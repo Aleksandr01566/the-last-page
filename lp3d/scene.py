@@ -23,7 +23,7 @@ class Camera:
         def mix(key,base):
             x=np.asarray(a.get(key,base),np.float32); y=np.asarray(b.get(key,base),np.float32)
             return x*(1-t)+y*t
-        return mix("position",self.position),mix("target",self.target),float(mix("fov",(self.fov,)))
+        return mix("position",self.position),mix("target",self.target),float(mix("fov",(self.fov,))[0])
 @dataclass
 class Light:
     direction: tuple=(-0.4,-0.6,-1.0)
