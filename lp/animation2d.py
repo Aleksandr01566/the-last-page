@@ -36,7 +36,7 @@ class CharacterTrack:
                 result = {}
                 for channel in set(a) | set(b):
                     av, bv = a.get(channel), b.get(channel)
-                    if isinstance(av, (int, float)) and isinstance(bv, (int, float)):
+                    if (isinstance(av, (int, float)) and not isinstance(av, bool)\n                            and isinstance(bv, (int, float)) and not isinstance(bv, bool)):
                         result[channel] = av + (bv - av) * t
                     else:
                         result[channel] = av if t < 0.5 else bv
