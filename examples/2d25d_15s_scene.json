@@ -9,7 +9,7 @@
     {
       "frame": 0,
       "eye": [
-        0,
+        -1.6,
         -8,
         3
       ],
@@ -18,45 +18,73 @@
         8,
         3
       ],
-      "focal": 550
+      "focal": 570
     },
     {
-      "frame": 180,
+      "frame": 72,
       "eye": [
-        0.5,
+        -0.2,
         -7.2,
-        3.15
+        3.25
       ],
       "target": [
-        0,
+        0.3,
         8,
         3
       ],
-      "focal": 575
+      "focal": 610
+    },
+    {
+      "frame": 168,
+      "eye": [
+        1.7,
+        -7,
+        3.1
+      ],
+      "target": [
+        0.8,
+        8,
+        3
+      ],
+      "focal": 650
+    },
+    {
+      "frame": 264,
+      "eye": [
+        -1.5,
+        -7.4,
+        3.35
+      ],
+      "target": [
+        -0.5,
+        8,
+        3
+      ],
+      "focal": 620
     },
     {
       "frame": 359,
       "eye": [
-        -0.25,
-        -7.6,
-        3.05
+        0.8,
+        -8,
+        3
       ],
       "target": [
-        0,
+        0.2,
         8,
         3
       ],
-      "focal": 560
+      "focal": 590
     }
   ],
   "actors": [
     {
       "id": "mira",
       "center": [
-        0.38,
-        0.6
+        0.3,
+        0.61
       ],
-      "scale": 0.56,
+      "scale": 0.55,
       "z": 1,
       "character": {
         "name": "Mira",
@@ -76,92 +104,134 @@
       "keyframes": [
         {
           "frame": 0,
+          "center_x": 0.22,
+          "center_y": 0.63,
           "expression": "happy",
           "mouth": "smile",
+          "right_arm": 0,
+          "right_elbow": 0,
+          "right_hand": "open",
+          "left_arm": 12,
+          "left_elbow": 0,
+          "left_hand": "open",
+          "gaze_x": 4,
+          "bob": 0
+        },
+        {
+          "frame": 24,
+          "center_x": 0.25,
+          "center_y": 0.62,
+          "expression": "happy",
+          "right_arm": -12,
+          "right_elbow": 8,
+          "right_hand": "open",
+          "gaze_x": 6,
+          "bob": -3
+        },
+        {
+          "frame": 60,
+          "center_x": 0.34,
+          "center_y": 0.6,
+          "expression": "surprised",
+          "mouth": "round",
+          "right_arm": -32,
+          "right_elbow": 18,
+          "right_hand": "open",
+          "head_rotation": -8,
+          "torso_rotation": -5,
+          "gaze_x": 7,
+          "bob": -7
+        },
+        {
+          "frame": 96,
+          "center_x": 0.39,
+          "center_y": 0.61,
+          "expression": "happy",
+          "mouth": "smile",
+          "right_arm": -42,
+          "right_elbow": 24,
+          "right_hand": "open",
+          "left_arm": 18,
+          "left_elbow": 8,
+          "head_rotation": 4,
+          "torso_rotation": 3,
+          "gaze_x": 5,
+          "bob": 2
+        },
+        {
+          "frame": 144,
+          "center_x": 0.4,
+          "center_y": 0.61,
+          "expression": "happy",
+          "right_arm": -28,
+          "right_elbow": 14,
+          "right_hand": "open",
+          "left_arm": 8,
+          "left_elbow": 4,
+          "gaze_x": 2,
+          "bob": -2
+        },
+        {
+          "frame": 192,
+          "center_x": 0.38,
+          "center_y": 0.62,
+          "expression": "surprised",
+          "mouth": "round",
+          "right_arm": -8,
+          "right_elbow": 4,
+          "right_hand": "open",
+          "head_rotation": 10,
+          "gaze_x": -4,
+          "bob": -5
+        },
+        {
+          "frame": 240,
+          "center_x": 0.34,
+          "center_y": 0.61,
+          "expression": "happy",
+          "mouth": "smile",
+          "right_arm": 10,
+          "right_elbow": -8,
+          "right_hand": "fist",
+          "left_arm": -12,
+          "left_elbow": 6,
+          "head_rotation": -4,
+          "gaze_x": 0,
+          "bob": 3
+        },
+        {
+          "frame": 300,
+          "center_x": 0.31,
+          "center_y": 0.62,
+          "expression": "happy",
           "right_arm": 0,
           "right_elbow": 0,
           "right_hand": "open",
           "left_arm": 0,
           "left_elbow": 0,
-          "gaze_x": 0,
-          "gaze_y": 0,
-          "bob": 0
-        },
-        {
-          "frame": 48,
-          "expression": "surprised",
-          "mouth": "round",
-          "right_arm": -18,
-          "right_elbow": 12,
-          "right_hand": "open",
-          "head_rotation": -4,
-          "gaze_x": 6,
-          "bob": 2
-        },
-        {
-          "frame": 96,
-          "expression": "happy",
-          "mouth": "smile",
-          "right_arm": -28,
-          "right_elbow": 18,
-          "right_hand": "open",
-          "head_rotation": 0,
-          "gaze_x": 5,
-          "right_hand_target_x": 500,
-          "right_hand_target_y": 458,
-          "bob": 1
-        },
-        {
-          "frame": 168,
-          "expression": "happy",
-          "mouth": "smile",
-          "right_arm": -20,
-          "right_elbow": 10,
-          "right_hand": "open",
-          "gaze_x": 4,
-          "right_hand_target_x": 500,
-          "right_hand_target_y": 458
-        },
-        {
-          "frame": 216,
-          "expression": "surprised",
-          "mouth": "round",
-          "right_arm": -10,
-          "right_elbow": 4,
-          "right_hand": "open",
-          "head_rotation": 5,
-          "gaze_x": 0,
-          "right_hand_target_x": 500,
-          "right_hand_target_y": 458
-        },
-        {
-          "frame": 264,
-          "expression": "happy",
-          "mouth": "smile",
-          "right_arm": 0,
-          "right_elbow": 0,
-          "right_hand": "fist",
-          "head_rotation": 0,
-          "gaze_x": 0
+          "bob": -2
         },
         {
           "frame": 359,
+          "center_x": 0.31,
+          "center_y": 0.62,
           "expression": "happy",
-          "mouth": "smile",
           "right_arm": 0,
           "right_elbow": 0,
           "right_hand": "open",
-          "gaze_x": 0
+          "left_arm": 0,
+          "left_elbow": 0,
+          "bob": 0
         }
       ]
     },
     {
       "id": "tomo",
       "center": [
-        0.65,
-        0.6
+        0.7,
+        0.61
       ],
-      "scale": 0.56,
+      "scale": 0.55,
       "z": 1,
       "character": {
         "name": "Tomo",
@@ -182,74 +252,126 @@
       "keyframes": [
         {
           "frame": 0,
+          "center_x": 0.78,
+          "center_y": 0.63,
           "expression": "neutral",
           "mouth": "closed",
           "left_arm": 22,
           "left_elbow": -8,
           "left_hand": "open",
-          "gaze_x": -4,
+          "right_arm": -8,
+          "right_elbow": 0,
+          "right_hand": "open",
+          "gaze_x": -5,
           "bob": 0
         },
         {
-          "frame": 48,
+          "frame": 24,
+          "center_x": 0.75,
+          "center_y": 0.62,
+          "expression": "curious",
+          "mouth": "closed",
+          "left_arm": 14,
+          "left_elbow": -10,
+          "left_hand": "open",
+          "head_rotation": 5,
+          "gaze_x": -5,
+          "bob": -2
+        },
+        {
+          "frame": 60,
+          "center_x": 0.68,
+          "center_y": 0.6,
           "expression": "surprised",
           "mouth": "round",
-          "left_arm": 12,
-          "left_elbow": -12,
+          "left_arm": 4,
+          "left_elbow": -5,
           "left_hand": "open",
-          "head_rotation": 4,
-          "gaze_x": -2
+          "right_arm": -12,
+          "right_elbow": 8,
+          "head_rotation": 8,
+          "gaze_x": -6,
+          "bob": -6
         },
         {
           "frame": 96,
+          "center_x": 0.63,
+          "center_y": 0.61,
           "expression": "happy",
           "mouth": "smile",
-          "left_arm": 8,
-          "left_elbow": -10,
+          "left_arm": -8,
+          "left_elbow": -14,
           "left_hand": "open",
+          "right_arm": 12,
+          "right_elbow": 8,
           "gaze_x": -2,
-          "left_hand_target_x": 500,
-          "left_hand_target_y": 458
+          "bob": 3
         },
         {
-          "frame": 168,
+          "frame": 144,
+          "center_x": 0.61,
+          "center_y": 0.61,
           "expression": "happy",
-          "mouth": "smile",
-          "left_arm": 8,
-          "left_elbow": -10,
+          "left_arm": -18,
+          "left_elbow": -16,
           "left_hand": "open",
+          "right_arm": 8,
+          "right_elbow": 4,
           "gaze_x": -2,
-          "left_hand_target_x": 500,
-          "left_hand_target_y": 458
+          "bob": -2
         },
         {
-          "frame": 216,
+          "frame": 192,
+          "center_x": 0.63,
+          "center_y": 0.62,
           "expression": "surprised",
           "mouth": "round",
           "left_arm": 0,
           "left_elbow": 0,
           "left_hand": "fist",
-          "head_rotation": -4,
-          "gaze_x": 2
+          "right_arm": 16,
+          "right_elbow": 12,
+          "head_rotation": -8,
+          "gaze_x": 5,
+          "bob": -5
         },
         {
-          "frame": 264,
+          "frame": 240,
+          "center_x": 0.67,
+          "center_y": 0.61,
           "expression": "happy",
           "mouth": "smile",
-          "left_arm": 0,
-          "left_elbow": 0,
-          "left_hand": "fist",
-          "head_rotation": 0,
-          "gaze_x": 0
+          "left_arm": 8,
+          "left_elbow": -5,
+          "left_hand": "open",
+          "right_arm": 0,
+          "right_elbow": 0,
+          "gaze_x": 2,
+          "bob": 3
         },
         {
-          "frame": 359,
+          "frame": 300,
+          "center_x": 0.7,
+          "center_y": 0.62,
           "expression": "happy",
-          "mouth": "smile",
           "left_arm": 0,
           "left_elbow": 0,
           "left_hand": "open",
-          "gaze_x": 0
+          "right_arm": 0,
+          "right_elbow": 0,
+          "bob": -2
+        },
+        {
+          "frame": 359,
+          "center_x": 0.7,
+          "center_y": 0.62,
+          "expression": "happy",
+          "left_arm": 0,
+          "left_elbow": 0,
+          "left_hand": "open",
+          "right_arm": 0,
+          "right_elbow": 0,
+          "bob": 0
         }
       ]
     }
@@ -272,7 +394,7 @@
           "frame": 0,
           "x": 0,
           "y": 0,
-          "rotation": -8,
+          "rotation": -12,
           "attachment": "giver_right_hand",
           "offset": [
             14,
@@ -280,10 +402,10 @@
           ]
         },
         {
-          "frame": 96,
+          "frame": 72,
           "x": 0,
           "y": 0,
-          "rotation": 0,
+          "rotation": 8,
           "attachment": "giver_right_hand",
           "offset": [
             14,
@@ -291,7 +413,29 @@
           ]
         },
         {
-          "frame": 180,
+          "frame": 120,
+          "x": 0,
+          "y": 0,
+          "rotation": -4,
+          "attachment": "giver_right_hand",
+          "offset": [
+            14,
+            -5
+          ]
+        },
+        {
+          "frame": 168,
+          "x": 0,
+          "y": 0,
+          "rotation": 8,
+          "attachment": "receiver_left_hand",
+          "offset": [
+            -8,
+            -5
+          ]
+        },
+        {
+          "frame": 216,
           "x": 0,
           "y": 0,
           "rotation": 2,
@@ -305,7 +449,7 @@
           "frame": 359,
           "x": 0,
           "y": 0,
-          "rotation": 5,
+          "rotation": 0,
           "attachment": "receiver_left_hand",
           "offset": [
             -8,
