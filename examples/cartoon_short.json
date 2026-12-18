@@ -4,6 +4,10 @@
   "fps": 24,
   "frames": 144,
   "palette": "playful",
+  "camera_keyframes": [
+    {"frame": 0, "eye": [0.0, -8.0, 3.0], "target": [0.0, 8.0, 3.0], "focal": 550},
+    {"frame": 143, "eye": [0.35, -7.5, 3.1], "target": [0.0, 8.0, 3.0], "focal": 565}
+  ],
   "actors": [
     {
       "id": "giver",
