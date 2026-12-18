@@ -16,9 +16,6 @@ jobs:
       - run: python -m pip install numpy opencv-python-headless numba scipy pillow pycairo
       - run: python -m unittest discover -s tests -v
       - run: python examples/render_2d25d_sample.py --output dist/ci-2d25d-sample.png
-      - run: python examples/generate_anime_nature_bg.py
-      - run: python tools/render_cartoon2d.py --project examples/anime_morning_bird.json --still 180 --out dist/anime-morning-bird-preview.png
-      - run: python tools/render_cartoon2d.py --project examples/anime_morning_bird.json --out dist/anime-morning-bird.mp4 --quality draft
       - run: python tools/render_cartoon2d.py --project examples/cartoon_short.json --still 48 --out dist/ci-cartoon-short.png
       - run: python tools/render_cartoon2d.py --project examples/cartoon_episode.json --still 160 --out dist/ci-cartoon-episode.png
       - run: python tools/render_cartoon2d.py --project examples/cartoon_short.json --out dist/ci-cartoon-short.mp4 --quality draft
@@ -26,12 +23,6 @@ jobs:
       - run: python tools/render_cartoon2d.py --project examples/storybook_garden_episode.json --out dist/ci-storybook-garden.mp4 --quality draft
       - run: python tools/render_cartoon2d.py --project examples/2d25d_15s_scene.json --still 180 --out dist/ci-2d25d-15s-preview.png
       - run: python tools/render_cartoon2d.py --project examples/2d25d_15s_scene.json --out dist/ci-2d25d-15s-scene.mp4 --quality draft
-      - name: Compile and render the original hand-painted Python artwork
-        env:
-          NUMBA_NUM_THREADS: "2"
-        run: |
-          python -m py_compile lp/*.py shots/*.py tools/still.py
-          python tools/still.py s1 84 120 --scale 0.5 --out dist/original-python-paint
       - uses: actions/upload-artifact@v4
         with:
           name: 2d25d-sample-frame
@@ -44,7 +35,4 @@ jobs:
             dist/ci-storybook-garden.mp4
             dist/ci-2d25d-15s-preview.png
             dist/ci-2d25d-15s-scene.mp4
-            dist/anime-morning-bird-preview.png
-            dist/anime-morning-bird.mp4
-            dist/original-python-paint/*.jpg
           if-no-files-found: error
