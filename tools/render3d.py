@@ -4,7 +4,6 @@ ROOT=os.path.abspath(os.path.join(os.path.dirname(__file__),"..")); sys.path.ins
 from lp3d.raster import render
 from lp3d.styles import get_style
 from lp3d.scene_io import load_scene
-from lp3d.scene_io import load_scene
 def main():
     ap=argparse.ArgumentParser()
     ap.add_argument("--out",default="dist/cartoon-test.mp4"); ap.add_argument("--scene",default=None)
