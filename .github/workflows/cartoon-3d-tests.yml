@@ -15,7 +15,10 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - run: python -m pip install numpy opencv-python-headless numba
       - run: python -m unittest discover -s tests -v
-      - run: python examples/render_2d25d_sample.py --output dist/ci-2d25d-sample.png\n      - run: python examples/generate_anime_nature_bg.py\n      - run: python tools/render_cartoon2d.py --project examples/anime_morning_bird.json --still 180 --out dist/anime-morning-bird-preview.png\n      - run: python tools/render_cartoon2d.py --project examples/anime_morning_bird.json --out dist/anime-morning-bird.mp4 --quality draft
+      - run: python examples/render_2d25d_sample.py --output dist/ci-2d25d-sample.png
+      - run: python examples/generate_anime_nature_bg.py
+      - run: python tools/render_cartoon2d.py --project examples/anime_morning_bird.json --still 180 --out dist/anime-morning-bird-preview.png
+      - run: python tools/render_cartoon2d.py --project examples/anime_morning_bird.json --out dist/anime-morning-bird.mp4 --quality draft
       - run: python tools/render_cartoon2d.py --project examples/cartoon_short.json --still 48 --out dist/ci-cartoon-short.png
       - run: python tools/render_cartoon2d.py --project examples/cartoon_episode.json --still 160 --out dist/ci-cartoon-episode.png
       - run: python tools/render_cartoon2d.py --project examples/cartoon_short.json --out dist/ci-cartoon-short.mp4 --quality draft
@@ -30,5 +33,7 @@ jobs:
             dist/ci-cartoon-episode.png
             dist/ci-cartoon-short.mp4
             dist/ci-2d25d-15s-preview.png
-            dist/ci-2d25d-15s-scene.mp4\n            dist/anime-morning-bird-preview.png\n            dist/anime-morning-bird.mp4
+            dist/ci-2d25d-15s-scene.mp4
+            dist/anime-morning-bird-preview.png
+            dist/anime-morning-bird.mp4
           if-no-files-found: error
