@@ -156,6 +156,8 @@ def load_project(path):
             "id": actor_id, "spec": spec, "track": track,
             "center": tuple(item.get("center", [0.5, 0.60])),
             "scale": float(item.get("scale", 0.58)),
+            "world_position": item.get("world_position"),
+            "world_height": float(item.get("world_height", 4.0)),
             "blink": blink, "dialogue": dialogue,
             "z": float(item.get("z", 0.0)),
         })
@@ -251,9 +253,33 @@ def render_frame(project, frame_index):
     drawables = []
     for actor in project["actors"]:
         channels = actor["track"].evaluate(frame_index)
-        center = (float(channels.pop("center_x", actor["center"][0])),
-                  float(channels.pop("center_y", actor["center"][1])))
-        scale = float(channels.pop("scale", actor["scale"]))
+        if actor.get("world_position") is not None:
+            base_position = actor["world_position"]
+            world_position = (
+                float(channels.pop("world_x", base_position[0])),
+                float(channels.pop("world_y", base_position[1])),
+                float(channels.pop("world_z", base_position[2])),
+            )
+            active_camera = camera or project["stage"].camera
+            screen_point, camera_depth = active_camera.project(world_position)
+            if float(camera_depth) <= 0.05:
+                raise ValueError("actor %s is behind the camera" % actor["id"])
+            pixel_height = float(actor["world_height"]) * float(
+                active_camera.scale(world_position))
+            pixel_width = pixel_height * 600.0 / 700.0
+            scale = pixel_width / float(project["width"])
+            center = (
+                float(screen_point[0]) / project["width"],
+                (float(screen_point[1]) - pixel_height * 0.419) / project["height"],
+            )
+            # World-anchored actors are positioned by the camera projection,
+            # not by screen-space center channels.
+            channels.pop("center_x", None)
+            channels.pop("center_y", None)
+        else:
+            center = (float(channels.pop("center_x", actor["center"][0])),
+                      float(channels.pop("center_y", actor["center"][1])))
+            scale = float(channels.pop("scale", actor["scale"]))
         expression = channels.pop("expression", None)
         mouth = channels.pop("mouth", None)
         for side in ("left", "right"):
