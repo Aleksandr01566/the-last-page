@@ -111,6 +111,23 @@ class TestCharacter2D(unittest.TestCase):
         self.assertAlmostEqual(shifted["right_hand"][1] -
                                centered["right_hand"][1], -60)
 
+    def test_reported_hand_centers_match_visible_rendered_hands(self):
+        palette = get_palette("playful")
+        spec = character_spec(skin_color="#ffccaa")
+        pose = {"left_arm": -18, "left_elbow": 24,
+                "right_arm": 22, "right_elbow": -16,
+                "torso_rotation": 11, "bob": 7}
+        frame = np.zeros((700, 600, 3), dtype=np.uint8)
+        render_character(frame, palette, spec, center=(0.5, 0.5),
+                         scale=1.0, pose=pose)
+        hands = character_hand_positions(
+            spec, pose=pose, center=(0.5, 0.5), scale=1.0,
+            frame_size=(600, 700))
+        for point in hands.values():
+            x, y = int(round(point[0])), int(round(point[1]))
+            self.assertTrue(np.all(frame[y, x] == (255, 204, 170)),
+                            msg="reported hand center must coincide with the visible hand")
+
     def test_invalid_frame_is_rejected(self):
         with self.assertRaises(ValueError):
             render_character(np.zeros((10, 10), np.uint8), get_palette("bright"))
