@@ -336,6 +336,83 @@ def draw_character_cel(spec, palette, expression=None, pose=None, mouth_shape=No
     return cel
 
 
+def arm_ik_angles(side, target, spec=None, bend=1.0):
+    """Solve a two-segment 2D arm to reach a target in character-cel pixels.
+
+    Returns the corresponding root and elbow angle channels. Targets outside
+    the arm's reach are clamped to the nearest reachable point.
+    """
+    if side not in ("left", "right"):
+        raise ValueError("side must be left or right")
+    if len(target) != 2 or not all(np.isfinite(float(v)) for v in target):
+        raise ValueError("target must contain two finite coordinates")
+    bend = float(bend)
+    if not np.isfinite(bend) or bend == 0:
+        raise ValueError("bend must be a non-zero finite value")
+    s = character_spec(**(spec or {}))
+    half = int(150 * float(np.clip(s.get("body_width", .78), .45, 1.15)))
+    if side == "left":
+        points = np.asarray([(300-half+8, 415), (220, 455), (132, 505)], np.float64)
+    else:
+        points = np.asarray([(300+half-8, 415), (380, 455), (468, 505)], np.float64)
+    root, elbow0, hand0 = points
+    upper = elbow0-root
+    lower = hand0-elbow0
+    length1, length2 = float(np.linalg.norm(upper)), float(np.linalg.norm(lower))
+    delta = np.asarray(target, np.float64)-root
+    distance = float(np.linalg.norm(delta))
+    if distance < 1e-6:
+        delta = np.array([1e-6, 0.0])
+        distance = 1e-6
+    min_reach = abs(length1-length2)+1e-4
+    max_reach = length1+length2-1e-4
+    distance = float(np.clip(distance, min_reach, max_reach))
+    direction = delta / max(float(np.linalg.norm(delta)), 1e-8)
+    clamped_target = root + direction*distance
+    base_upper = math.atan2(float(upper[1]), float(upper[0]))
+    base_lower = math.atan2(float(lower[1]), float(lower[0]))
+    aim = math.atan2(float(clamped_target[1]-root[1]),
+                     float(clamped_target[0]-root[0]))
+    cosine = (length1*length1+distance*distance-length2*length2)/(2*length1*distance)
+    offset = math.acos(float(np.clip(cosine, -1.0, 1.0)))
+    upper_angle = aim + (1.0 if bend > 0 else -1.0)*offset
+    elbow = root + length1*np.array([math.cos(upper_angle), math.sin(upper_angle)])
+    lower_angle = math.atan2(float(clamped_target[1]-elbow[1]),
+                             float(clamped_target[0]-elbow[0]))
+    root_angle = math.degrees(upper_angle-base_upper)
+    joint_angle = math.degrees(lower_angle-base_lower-root_angle)
+    root_channel = "left_arm" if side == "left" else "right_arm"
+    elbow_channel = "left_elbow" if side == "left" else "right_elbow"
+    return {root_channel: root_angle, elbow_channel: joint_angle}
+
+
+def arm_ik_for_scene_target(side, target, spec=None, pose=None,
+                            center=(0.5, 0.58), scale=0.72,
+                            frame_size=(640, 360), bend=1.0):
+    """Solve arm IK for a target expressed in scene pixel coordinates."""
+    if not 0.1 <= float(scale) <= 1.5:
+        raise ValueError("scale must be between 0.1 and 1.5")
+    if len(frame_size) != 2 or min(int(frame_size[0]), int(frame_size[1])) <= 0:
+        raise ValueError("frame_size must be (width, height) with positive values")
+    if len(center) != 2:
+        raise ValueError("center must contain normalized x and y")
+    width, height = int(frame_size[0]), int(frame_size[1])
+    cel_width = max(1, int(width*float(scale)))
+    cel_height = max(1, int(cel_width*700/600))
+    x = width*float(center[0])-cel_width/2
+    y = height*float(center[1])-cel_height/2
+    sx, sy = cel_width/600.0, cel_height/700.0
+    local = np.array([(float(target[0])-x)/sx, (float(target[1])-y)/sy],
+                     dtype=np.float64)
+    pose = dict(pose or {})
+    torso = float(np.clip(float(pose.get("torso_rotation", 0.0)), -20, 20))
+    if torso:
+        inverse = cv2.getRotationMatrix2D((300, 390), -torso, 1.0)
+        local = inverse[:, :2] @ local + inverse[:, 2]
+    local[1] -= float(np.clip(float(pose.get("bob", 0.0)), -35, 35))
+    return arm_ik_angles(side, local, spec=spec, bend=bend)
+
+
 def character_hand_positions(spec=None, pose=None, center=(0.5, 0.58),
                              scale=0.72, frame_size=(640, 360)):
     """Return left/right hand centers in scene pixel coordinates.
