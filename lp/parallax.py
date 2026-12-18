@@ -72,9 +72,13 @@ class ParallaxStage:
         base = np.empty((self.height, self.width, 3), dtype=f32)
         base[:] = rgb(self.background)
         for layer in sorted(self.layers, key=lambda item: item.depth, reverse=True):
-            p0 = (-layer.width * 0.5, layer.depth, layer.bottom)
+            # Image row 0 is the visual top.  Texture v increases downward,
+            # so the plane's second world axis must point down from its top
+            # edge.  The old bottom-origin/+Z mapping vertically mirrored
+            # every painted plate (sky, hills, buildings and foreground).
+            p0 = (-layer.width * 0.5, layer.depth, layer.bottom + layer.height)
             projected = cam.warp_plane(
-                layer.image, p0, (1, 0, 0), (0, 0, 1),
+                layer.image, p0, (1, 0, 0), (0, 0, -1),
                 layer.width, layer.height, fog=layer.fog
             )
             base = comp.over(base, projected)
