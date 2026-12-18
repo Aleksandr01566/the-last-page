@@ -17,7 +17,10 @@
       "right_knee": 0,
       "head_rotation": 0,
       "left_hand": "open",
-      "right_hand": "open"
+      "right_hand": "open",
+      "gaze_x": 0,
+      "gaze_y": 0,
+      "viseme": "rest"
     },
     {
       "frame": 8,
@@ -35,7 +38,10 @@
       "right_knee": 0,
       "head_rotation": 12,
       "left_hand": "open",
-      "right_hand": "fist"
+      "right_hand": "fist",
+      "gaze_x": 5,
+      "gaze_y": -2,
+      "viseme": "O"
     },
     {
       "frame": 16,
@@ -53,7 +59,10 @@
       "right_knee": -18,
       "head_rotation": -5,
       "left_hand": "point",
-      "right_hand": "open"
+      "right_hand": "open",
+      "gaze_x": 7,
+      "gaze_y": 2,
+      "viseme": "A"
     },
     {
       "frame": 22,
@@ -71,7 +80,10 @@
       "right_knee": 0,
       "head_rotation": 0,
       "left_hand": "open",
-      "right_hand": "open"
+      "right_hand": "open",
+      "gaze_x": -4,
+      "gaze_y": 0,
+      "viseme": "E"
     },
     {
       "frame": 28,
@@ -89,7 +101,10 @@
       "right_knee": 0,
       "head_rotation": 0,
       "left_hand": "open",
-      "right_hand": "open"
+      "right_hand": "open",
+      "gaze_x": 0,
+      "gaze_y": 0,
+      "viseme": "M"
     }
   ]
 }
