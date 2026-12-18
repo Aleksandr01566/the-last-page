@@ -1,0 +1,47 @@
+name: Build original The Last Page film
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/build-original-film.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up micromamba
+        uses: mamba-org/setup-micromamba@v2
+        with:
+          init-shell: bash
+          cache-environment: false
+
+      - name: Install rendering environment
+        shell: bash -el {0}
+        run: |
+          micromamba create -y -p .mm/env -c conda-forge \
+            python=3.12 numpy opencv pycairo scipy pillow numba ffmpeg pysoundfile
+
+      - name: Build original soundtrack
+        shell: bash -el {0}
+        run: ./.mm/env/bin/python audio/build.py
+
+      - name: Render original 65-second film
+        shell: bash -el {0}
+        run: ./.mm/env/bin/python tools/master.py --jobs 2
+
+      - name: Upload MP4
+        uses: actions/upload-artifact@v4
+        with:
+          name: the-last-page-original-video
+          path: dist/the-last-page-16x9.mp4
+          if-no-files-found: error
+          retention-days: 7
