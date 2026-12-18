@@ -38,9 +38,10 @@ fine bristle strokes over the fully composited frame, followed by pigment
 mottle and subtle cold-press paper tooth. Because it is applied after actors,
 props and parallax plates are composited, the entire image shares one painted
 surface. Set `paint_quality` to `draft`, `medium` or `high` to trade render time
-for brush detail. Set `art_style` to `clean` to disable the finish. The style
-changes the rendering medium, not character design: character proportions,
-rigs, poses and palettes remain independently art-directable.
+for brush detail. Set `art_style` to `clean` to disable the finish. The `storybook` character design profile adds compact expressive eyes, a readable
+nose and silhouette options such as a pear-shaped head. The older `classic` face
+remains selectable. Proportions, rigs, poses and palettes remain independently
+art-directable.
 
 ## Project format
 
