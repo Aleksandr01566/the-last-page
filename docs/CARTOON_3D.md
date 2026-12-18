@@ -2,31 +2,38 @@
 
 The original hand-painted Anime renderer and all original shots remain untouched. This is a separate 3D geometry pipeline, not a 2D filter.
 
-## Included now
+## Included
 
 - Procedural triangle meshes: sphere, box, cylinder and cone.
-- Perspective camera and object transforms.
-- Deterministic linear keyframe interpolation.
+- Perspective camera and object transforms with deterministic keyframe interpolation.
 - CPU triangle rasterizer with depth buffer and directional/ambient lighting.
-- An original procedural fox-like character test scene.
-- MP4 output through FFmpeg.
-- Unit tests for mesh validity and image output.
+- Skeletal deformation using linear-blend skinning.
+- Facial morph targets with animated weights.
+- Multi-shot frame timeline helpers.
+- Separate Cartoon 3D and Cinematic 3D render profiles.
+- Original procedural fox-like character test scene.
+- MP4 output through FFmpeg and automated unit tests.
 
-## Not complete yet
+## Honest current limitations
 
-This is a working foundation, not a production-ready animated-film pipeline. It does not yet include skeletal skinning, facial rigging, shadows, physically based materials, anti-aliasing controls, a visual scene editor, or an adapter for existing Anime shot scripts. Those are subsequent milestones and must be validated on the target PC.
+This is a functional renderer foundation, not a finished theatrical animation package. The test character is built from simple primitives. There is not yet a production-ready character model, authored facial rig, automatic lip-sync, robust shadow mapping, physically based material system, scene editor, prompt-to-shot planner, or adapter that converts the original Anime shot classes into 3D scenes. The current renderer is CPU-based and does not yet use the RX 580. These pieces require separate implementation and visual QA; the current tests cannot certify final image quality.
 
 ## Windows quick start
 
-Requirements: Python with NumPy and OpenCV installed; FFmpeg installed and available as ffmpeg.exe on PATH.
+Requirements: Python 3.10+ with NumPy and OpenCV installed; FFmpeg installed and available as ffmpeg.exe on PATH.
 
 Run from the repository root:
 
+    python -m pip install numpy opencv-python
     python -m unittest discover -s tests -v
-    python tools/render3d.py --out dist/cartoon-test.mp4
+    python tools/render3d.py --style "Cartoon 3D" --out dist/cartoon-test.mp4
 
-Optional outlined preview:
+For the more cinematic lighting profile:
 
-    python tools/render3d.py --outline --width 960 --height 540 --frames 96 --out dist/cartoon-test-outline.mp4
+    python tools/render3d.py --style "Cinematic 3D" --width 960 --height 540 --frames 96 --out dist/cinematic-test.mp4
 
-Begin at 640x360. Measure render time before increasing resolution. The current backend is CPU-based; it does not yet use the RX 580.
+Begin at 640x360. Measure render time before increasing resolution. The supersampled Cinematic profile is more expensive.
+
+## Character animation API
+
+Meshes can be deformed with SkeletalRig and per-vertex weights. Facial expressions are represented by MorphTarget deltas and animated weight dictionaries on an Object3D. The current rig is deliberately small and intended for the first prototype; validate deformations before using production character meshes.
