@@ -19,6 +19,7 @@ DEFAULT_CHARACTER = {
     "eye_color": "ink",
     "head_scale": 1.0,
     "head_shape": "round",
+    "design_style": "storybook",
     "body_width": 0.78,
     "body_height": 0.88,
     "ear_style": "round",
@@ -193,6 +194,10 @@ def draw_character_cel(spec, palette, expression=None, pose=None, mouth_shape=No
     head_shape = s.get("head_shape", "round")
     if head_shape == "round":
         _ellipse(cel, (300, 225), (int(150*hs), int(145*hs)), skin, ink, 8)
+    elif head_shape == "pear":
+        _shape(cel, [(300, 65), (405, 92), (455, 190), (435, 290),
+                     (370, 355), (300, 370), (230, 355), (165, 290),
+                     (145, 190), (195, 92)], skin, ink, 8)
     elif head_shape == "oval":
         _ellipse(cel, (300, 225), (int(132*hs), int(166*hs)), skin, ink, 8)
     elif head_shape == "square":
@@ -203,7 +208,7 @@ def draw_character_cel(spec, palette, expression=None, pose=None, mouth_shape=No
         cv2.rectangle(cel, (300-half_head, top_head), (300+half_head, bottom_head),
                       (*ink, 255), 8, cv2.LINE_AA)
     else:
-        raise ValueError("head_shape must be round, oval or square")
+        raise ValueError("head_shape must be round, oval, square or pear")
 
     hair_style = s.get("hair_style", "tuft")
     if hair_style == "tuft":
@@ -233,20 +238,34 @@ def draw_character_cel(spec, palette, expression=None, pose=None, mouth_shape=No
     elif headwear != "none":
         raise ValueError("headwear must be none, cap or beanie")
 
-    # Face layout is deliberately shared so expressions can be swapped at runtime.
+    # Storybook faces use small expressive eyes and a readable nose, not anime eye styling.
+    design_style = s.get("design_style", "storybook")
+    if design_style not in ("storybook", "classic"):
+        raise ValueError("design_style must be storybook or classic")
+    gaze_x = int(np.clip(float(pose.get("gaze_x", 0.0)), -8, 8))
+    gaze_y = int(np.clip(float(pose.get("gaze_y", 0.0)), -6, 6))
     if blink or expression == "sleepy":
         _stroke(cel, [(220, 222), (245, 225), (270, 222)], eye, 7)
         _stroke(cel, [(330, 222), (355, 225), (380, 222)], eye, 7)
+    elif design_style == "storybook":
+        eye_h = 7 if expression not in ("surprised", "curious") else 9
+        _ellipse(cel, (245, 222), (13, 10), (255, 249, 232), ink, 3)
+        _ellipse(cel, (355, 222), (13, 10), (255, 249, 232), ink, 3)
+        cv2.ellipse(cel, (248+gaze_x, 223+gaze_y), (5, eye_h), 0, 0, 360, (*eye, 255), -1, cv2.LINE_AA)
+        cv2.ellipse(cel, (352+gaze_x, 223+gaze_y), (5, eye_h), 0, 0, 360, (*eye, 255), -1, cv2.LINE_AA)
+        cv2.circle(cel, (246+gaze_x, 220+gaze_y), 2, (255, 255, 255, 255), -1, cv2.LINE_AA)
+        cv2.circle(cel, (350+gaze_x, 220+gaze_y), 2, (255, 255, 255, 255), -1, cv2.LINE_AA)
     else:
         eye_h = 13 if expression in ("surprised", "curious") else 10
         _ellipse(cel, (245, 220), (18, eye_h+8), (255, 250, 238), ink, 3)
         _ellipse(cel, (355, 220), (18, eye_h+8), (255, 250, 238), ink, 3)
-        gaze_x = int(np.clip(float(pose.get("gaze_x", 0.0)), -8, 8))
-        gaze_y = int(np.clip(float(pose.get("gaze_y", 0.0)), -6, 6))
         cv2.ellipse(cel, (248+gaze_x, 222+gaze_y), (8, eye_h), 0, 0, 360, (*eye, 255), -1, cv2.LINE_AA)
         cv2.ellipse(cel, (352+gaze_x, 222+gaze_y), (8, eye_h), 0, 0, 360, (*eye, 255), -1, cv2.LINE_AA)
         cv2.circle(cel, (245+gaze_x, 215+gaze_y), 4, (255, 255, 255, 255), -1, cv2.LINE_AA)
         cv2.circle(cel, (349+gaze_x, 215+gaze_y), 4, (255, 255, 255, 255), -1, cv2.LINE_AA)
+    if design_style == "storybook":
+        nose_color = tuple(int(v * 0.82) for v in skin)
+        cv2.ellipse(cel, (300, 252), (9, 6), -8, 0, 360, (*nose_color, 255), -1, cv2.LINE_AA)
 
     face_accessory = s.get("face_accessory", "none")
     if face_accessory == "glasses":
