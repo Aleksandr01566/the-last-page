@@ -11,7 +11,7 @@ The original hand-painted Anime renderer and all original shots remain untouched
 - Facial morph targets with animated weights.
 - Multi-shot frame timeline helpers.
 - Separate Cartoon 3D and Cinematic 3D render profiles.
-- Original procedural fox-like character test scene.
+- Generic procedural humanoid cartoon character scene used by the default preview; the original legacy fox test file remains available separately.
 - MP4 output through FFmpeg and automated unit tests.
 
 ## Honest current limitations
@@ -22,7 +22,7 @@ This is a functional renderer foundation, not a finished theatrical animation pa
 
 Requirements: Python 3.10+ with NumPy and OpenCV installed; FFmpeg installed and available as ffmpeg.exe on PATH.
 
-Run from the repository root:
+Run from the repository root. Without `--scene`, the preview uses the generic original humanoid character rather than the legacy fox test scene:
 
     python -m pip install numpy opencv-python
     python -m unittest discover -s tests -v
