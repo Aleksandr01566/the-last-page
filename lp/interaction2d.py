@@ -12,7 +12,7 @@ class PropInteractionTrack:
     """Evaluate prop transforms with optional left/right hand attachment.
 
     Keyframes require frame, x and y. Optional channels are rotation (degrees),
-    attachment (None, "left_hand", "right_hand") and offset ([dx, dy]).
+    attachment (None, left/right hand, or giver/receiver left/right hand) and offset ([dx, dy]).
     Numeric channels interpolate with smoothstep; attachment switches at the
     midpoint, like CharacterTrack's discrete channels.
     """
@@ -32,8 +32,9 @@ class PropInteractionTrack:
                 if name in key and not math.isfinite(float(key[name])):
                     raise ValueError("%s must be finite" % name)
             attachment = key.get("attachment")
-            if attachment not in (None, "left_hand", "right_hand"):
-                raise ValueError("attachment must be left_hand, right_hand or None")
+            valid_attachments = (None, "left_hand", "right_hand", "giver_left_hand", "giver_right_hand", "receiver_left_hand", "receiver_right_hand")
+            if attachment not in valid_attachments:
+                raise ValueError("unsupported hand attachment: %r" % attachment)
             offset = key.get("offset", (0.0, 0.0))
             if len(offset) != 2 or not all(math.isfinite(float(v)) for v in offset):
                 raise ValueError("offset must contain two finite coordinates")
@@ -56,7 +57,7 @@ class PropInteractionTrack:
     def evaluate(self, frame, hand_positions=None):
         """Return x/y/rotation and attachment for the requested frame.
 
-        hand_positions maps "left_hand"/"right_hand" to scene-space (x, y).
+        hand_positions maps attachment names to scene-space (x, y).
         """
         frame = float(frame)
         if not math.isfinite(frame):
@@ -117,4 +118,34 @@ def evaluate_prop_for_character(prop_track, frame, character_spec,
     hands = character_hand_positions(
         character_spec, pose=channels, center=center, scale=scale,
         frame_size=frame_size)
+    return prop_track.evaluate(frame, hand_positions=hands)
+
+
+
+def evaluate_prop_between_characters(
+        prop_track, frame, giver_spec, giver_track, receiver_spec,
+        receiver_track, giver_center=(0.38, 0.58),
+        receiver_center=(0.68, 0.58), scale=0.72,
+        frame_size=(640, 360)):
+    """Evaluate a prop attached to either actor during a handoff.
+
+    The prop keyframes may use giver_left_hand, giver_right_hand,
+    receiver_left_hand or receiver_right_hand. Both actor performances
+    are sampled at the same frame, so their poses remain synchronized.
+    """
+    from .character2d import character_hand_positions
+    giver_pose = giver_track.evaluate(frame)
+    receiver_pose = receiver_track.evaluate(frame)
+    giver_hands = character_hand_positions(
+        giver_spec, pose=giver_pose, center=giver_center, scale=scale,
+        frame_size=frame_size)
+    receiver_hands = character_hand_positions(
+        receiver_spec, pose=receiver_pose, center=receiver_center, scale=scale,
+        frame_size=frame_size)
+    hands = {
+        "giver_left_hand": giver_hands["left_hand"],
+        "giver_right_hand": giver_hands["right_hand"],
+        "receiver_left_hand": receiver_hands["left_hand"],
+        "receiver_right_hand": receiver_hands["right_hand"],
+    }
     return prop_track.evaluate(frame, hand_positions=hands)
