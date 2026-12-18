@@ -1,6 +1,8 @@
 import unittest
 
-from lp.interaction2d import PropInteractionTrack
+from lp.interaction2d import PropInteractionTrack, evaluate_prop_for_character
+from lp.animation2d import CharacterTrack
+from lp.character2d import character_spec
 
 
 class TestPropInteractionTrack(unittest.TestCase):
@@ -40,6 +42,26 @@ class TestPropInteractionTrack(unittest.TestCase):
         self.assertIsNone(track.evaluate(4)["attachment"])
         pose = track.evaluate(8, {"right_hand": [50, 60]})
         self.assertEqual((pose["x"], pose["y"]), (50, 60))
+
+    def test_prop_attachment_uses_animated_character_hand(self):
+        prop = PropInteractionTrack([
+            {"frame": 0, "x": 0, "y": 0,
+             "attachment": "right_hand", "offset": [10, -5]},
+            {"frame": 10, "x": 0, "y": 0,
+             "attachment": "right_hand", "offset": [10, -5]},
+        ])
+        character = CharacterTrack([
+            {"frame": 0, "right_arm": 0, "right_elbow": 0},
+            {"frame": 10, "right_arm": -30, "right_elbow": 15},
+        ])
+        first = evaluate_prop_for_character(
+            prop, 0, character_spec(), character, frame_size=(640, 360))
+        later = evaluate_prop_for_character(
+            prop, 10, character_spec(), character, frame_size=(640, 360))
+        self.assertNotEqual((first["x"], first["y"]),
+                            (later["x"], later["y"]))
+        self.assertEqual(first["attachment"], "right_hand")
+        self.assertEqual(later["attachment"], "right_hand")
 
     def test_invalid_keyframes_are_rejected(self):
         with self.assertRaises(ValueError):
