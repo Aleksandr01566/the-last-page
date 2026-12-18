@@ -70,6 +70,15 @@ def _stroke(img, points, color, width=5):
                   (*color, 255), width, cv2.LINE_AA)
 
 
+def _rotate_points(points, origin, degrees):
+    angle = np.deg2rad(float(degrees))
+    matrix = np.array([[np.cos(angle), -np.sin(angle)],
+                       [np.sin(angle), np.cos(angle)]], dtype=np.float32)
+    pts = np.asarray(points, np.float32)
+    return np.rint((pts - np.asarray(origin, np.float32)) @ matrix.T +
+                   np.asarray(origin, np.float32)).astype(np.int32)
+
+
 def draw_character_cel(spec, palette, expression=None, pose=None, mouth_shape=None):
     """Build a transparent character cel; spec values override defaults."""
     s = character_spec(**(spec or {}))
@@ -89,10 +98,14 @@ def draw_character_cel(spec, palette, expression=None, pose=None, mouth_shape=No
     cel = np.zeros((700, 600, 4), np.uint8)
 
     # Back accessories and legs.
-    _stroke(cel, [(245, 535), (235, 610), (220, 625)], ink, 22)
-    _stroke(cel, [(355, 535), (365, 610), (380, 625)], ink, 22)
-    _stroke(cel, [(245, 535), (235, 610), (220, 625)], body, 15)
-    _stroke(cel, [(355, 535), (365, 610), (380, 625)], body, 15)
+    left_leg = _rotate_points([(245, 535), (235, 610), (220, 625)],
+                              (260, 535), pose.get("left_leg", 0.0))
+    right_leg = _rotate_points([(355, 535), (365, 610), (380, 625)],
+                               (340, 535), pose.get("right_leg", 0.0))
+    _stroke(cel, left_leg, ink, 22)
+    _stroke(cel, right_leg, ink, 22)
+    _stroke(cel, left_leg, body, 15)
+    _stroke(cel, right_leg, body, 15)
     _ellipse(cel, (218, 630), (39, 18), secondary, ink, 5)
     _ellipse(cel, (382, 630), (39, 18), secondary, ink, 5)
 
@@ -117,10 +130,14 @@ def draw_character_cel(spec, palette, expression=None, pose=None, mouth_shape=No
     half = int(150 * bw)
     top, bottom = int(380 - 45 * (bh-0.88)), int(565 + 35 * (bh-0.88))
     _ellipse(cel, (300, (top+bottom)//2), (half, (bottom-top)//2), body, ink, 8)
-    _stroke(cel, [(300-half+8, 415), (145, 455), (132, 505)], ink, 27)
-    _stroke(cel, [(300-half+8, 415), (145, 455), (132, 505)], body, 19)
-    _stroke(cel, [(300+half-8, 415), (455, 455), (468, 505)], ink, 27)
-    _stroke(cel, [(300+half-8, 415), (455, 455), (468, 505)], body, 19)
+    left_arm = _rotate_points([(300-half+8, 415), (145, 455), (132, 505)],
+                              (300-half+8, 415), pose.get("left_arm", 0.0))
+    right_arm = _rotate_points([(300+half-8, 415), (455, 455), (468, 505)],
+                               (300+half-8, 415), pose.get("right_arm", 0.0))
+    _stroke(cel, left_arm, ink, 27)
+    _stroke(cel, left_arm, body, 19)
+    _stroke(cel, right_arm, ink, 27)
+    _stroke(cel, right_arm, body, 19)
     _ellipse(cel, (130, 511), (21, 17), skin, ink, 4)
     _ellipse(cel, (470, 511), (21, 17), skin, ink, 4)
 
