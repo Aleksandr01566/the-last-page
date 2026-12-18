@@ -70,11 +70,11 @@ render_character_at_frame(frame, palette, character_spec, performance,
 look = gaze_towards(origin=(320, 260), target=(510, 180))
 ```
 
-The blink cycle repeats at a fixed interval, so renders are reproducible.
+The blink cycle repeats at a fixed interval, so renders are reproducible. Explicit `blink` keys in the character performance take precedence over the automatic cycle, allowing authored blinks to override it.
 Use a different `phase_seconds` value to offset different characters'
 blink cycles. `gaze_towards` returns bounded `gaze_x` and `gaze_y`
 offsets; the caller supplies the character's eye-origin and target positions
-in scene coordinates. The new `torso_rotation` channel tilts the torso and
+in scene coordinates. Non-finite or negative gaze limits are rejected. The new `torso_rotation` channel tilts the torso and
 attached cut-out parts within a limited range. These are stylised 2D
 approximations, not full-body inverse kinematics or physically based motion.
 
