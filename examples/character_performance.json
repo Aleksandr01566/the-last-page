@@ -1,0 +1,10 @@
+{
+  "fps": 24,
+  "keyframes": [
+    {"frame": 0, "expression": "neutral", "mouth": "closed", "blink": false, "bob": 0},
+    {"frame": 8, "expression": "surprised", "mouth": "round", "blink": false, "bob": -8},
+    {"frame": 16, "expression": "happy", "mouth": "open", "blink": false, "bob": 0},
+    {"frame": 22, "expression": "happy", "mouth": "closed", "blink": true, "bob": 2},
+    {"frame": 28, "expression": "happy", "mouth": "smile", "blink": false, "bob": 0}
+  ]
+}
