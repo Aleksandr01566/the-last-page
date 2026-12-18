@@ -70,13 +70,16 @@ def _stroke(img, points, color, width=5):
                   (*color, 255), width, cv2.LINE_AA)
 
 
-def draw_character_cel(spec, palette, expression=None):
+def draw_character_cel(spec, palette, expression=None, pose=None, mouth_shape=None):
     """Build a transparent character cel; spec values override defaults."""
     s = character_spec(**(spec or {}))
     expression = expression or s.get("expression", "happy")
     if expression not in EXPRESSIONS:
         raise ValueError("Unknown expression %r; choose from %s" %
                          (expression, ", ".join(EXPRESSIONS)))
+    pose = dict(pose or {})
+    bob = int(np.clip(float(pose.get("bob", 0.0)), -35, 35))
+    blink = bool(pose.get("blink", False))
     ink = _color("ink", palette, (48, 36, 59))
     body = _color(s.get("body_color"), palette, (238, 111, 104))
     secondary = _color(s.get("secondary_color"), palette, (255, 241, 201))
@@ -141,9 +144,9 @@ def draw_character_cel(spec, palette, expression=None):
         raise ValueError("hair_style must be tuft, bob or none")
 
     # Face layout is deliberately shared so expressions can be swapped at runtime.
-    if expression == "sleepy":
-        _stroke(cel, [(220, 220), (250, 225)], eye, 7)
-        _stroke(cel, [(350, 225), (380, 220)], eye, 7)
+    if blink or expression == "sleepy":
+        _stroke(cel, [(220, 222), (245, 225), (270, 222)], eye, 7)
+        _stroke(cel, [(330, 222), (355, 225), (380, 222)], eye, 7)
     else:
         eye_h = 13 if expression == "surprised" else 10
         _ellipse(cel, (245, 220), (18, eye_h+8), (255, 250, 238), ink, 3)
@@ -163,18 +166,25 @@ def draw_character_cel(spec, palette, expression=None):
         _stroke(cel, [(220, 190), (255, 184)], ink, 5)
         _stroke(cel, [(345, 184), (380, 190)], ink, 5)
 
-    if expression == "surprised":
-        _ellipse(cel, (300, 286), (18, 25), ink, ink, 2)
-    elif expression == "sad":
-        cv2.ellipse(cel, (300, 282), (27, 16), 0, 205, 335, (*ink, 255), 5, cv2.LINE_AA)
-    elif expression == "angry":
-        cv2.ellipse(cel, (300, 278), (25, 12), 0, 200, 340, (*ink, 255), 5, cv2.LINE_AA)
-    elif expression == "sleepy":
-        _stroke(cel, [(280, 278), (300, 283), (320, 278)], ink, 4)
-    elif expression == "neutral":
+    mouth = mouth_shape or pose.get("mouth", "auto")
+    if mouth == "auto":
+        mouth = {"surprised": "round", "sad": "frown", "angry": "frown",
+                 "sleepy": "closed", "neutral": "closed"}.get(expression, "smile")
+    if mouth == "round":
+        _ellipse(cel, (300, 282), (17, 23), ink, ink, 2)
+    elif mouth == "open":
+        _ellipse(cel, (300, 282), (25, 18), ink, ink, 2)
+        cv2.ellipse(cel, (300, 292), (13, 5), 0, 0, 180, (220, 105, 115, 255), -1, cv2.LINE_AA)
+    elif mouth == "wide":
+        _ellipse(cel, (300, 280), (34, 13), ink, ink, 2)
+    elif mouth == "frown":
+        cv2.ellipse(cel, (300, 296), (27, 16), 0, 205, 335, (*ink, 255), 5, cv2.LINE_AA)
+    elif mouth == "closed":
         _stroke(cel, [(278, 282), (322, 282)], ink, 5)
-    else:
+    elif mouth == "smile":
         cv2.ellipse(cel, (300, 270), (29, 22), 0, 15, 165, (*ink, 255), 5, cv2.LINE_AA)
+    else:
+        raise ValueError("mouth must be auto, closed, open, wide, round, frown or smile")
 
     # Cheeks and optional simple scarf.
     cv2.ellipse(cel, (205, 270), (20, 9), 0, 0, 360, (238, 139, 139, 150), -1, cv2.LINE_AA)
@@ -187,17 +197,22 @@ def draw_character_cel(spec, palette, expression=None):
                secondary, ink, 3)
     elif s.get("accessory") not in (None, "none"):
         raise ValueError("accessory must be scarf or none")
+    if bob:
+        matrix = np.float32([[1, 0, 0], [0, 1, bob]])
+        cel = cv2.warpAffine(cel, matrix, (600, 700), flags=cv2.INTER_LINEAR,
+                             borderMode=cv2.BORDER_CONSTANT, borderValue=(0, 0, 0, 0))
     return cel
 
 
 def render_character(frame, palette, spec=None, expression=None,
-                     center=(0.5, 0.58), scale=0.72):
+                     center=(0.5, 0.58), scale=0.72, pose=None,
+                     mouth_shape=None):
     """Composite one character cel into a uint8 RGB frame."""
     if frame.ndim != 3 or frame.shape[2] != 3 or frame.dtype != np.uint8:
         raise ValueError("frame must be a uint8 RGB image")
     if not 0.1 <= float(scale) <= 1.5:
         raise ValueError("scale must be between 0.1 and 1.5")
-    cel = draw_character_cel(spec or DEFAULT_CHARACTER, palette, expression)
+    cel = draw_character_cel(spec or DEFAULT_CHARACTER, palette, expression, pose, mouth_shape)
     h, w = frame.shape[:2]
     cw = max(1, int(w * float(scale)))
     ch = max(1, int(cw * cel.shape[0] / cel.shape[1]))
