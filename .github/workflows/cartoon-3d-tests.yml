@@ -16,10 +16,12 @@ jobs:
       - run: python -m unittest discover -s tests -v
       - run: python examples/render_2d25d_sample.py --output dist/ci-2d25d-sample.png
       - run: python tools/render_cartoon2d.py --project examples/cartoon_short.json --still 48 --out dist/ci-cartoon-short.png
+      - run: python tools/render_cartoon2d.py --project examples/cartoon_episode.json --still 160 --out dist/ci-cartoon-episode.png
       - uses: actions/upload-artifact@v4
         with:
           name: 2d25d-sample-frame
           path: |
             dist/ci-2d25d-sample.png
             dist/ci-cartoon-short.png
+            dist/ci-cartoon-episode.png
           if-no-files-found: error
