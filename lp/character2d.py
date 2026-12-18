@@ -87,6 +87,9 @@ def _articulated_chain(points, root, root_angle, joint_angle):
     root = np.asarray(root, np.float32)
     first = _rotate_points(pts[:2], root, root_angle).astype(np.float32)
     end = _rotate_points(pts[2:], pts[1], root_angle).astype(np.float32)
+    # The elbow itself moves during the root rotation; translate the distal
+    # segment with it before applying the independent elbow bend.
+    end += first[1] - pts[1]
     end = _rotate_points(end, first[1], joint_angle).astype(np.float32)
     return np.vstack((first, end)).astype(np.int32)
 
