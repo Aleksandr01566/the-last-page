@@ -79,6 +79,16 @@ def _rotate_points(points, origin, degrees):
                    np.asarray(origin, np.float32)).astype(np.int32)
 
 
+def _articulated_chain(points, root, root_angle, joint_angle):
+    """Rotate a two-segment limb around its root and then its elbow/knee."""
+    pts = np.asarray(points, np.float32)
+    root = np.asarray(root, np.float32)
+    first = _rotate_points(pts[:2], root, root_angle).astype(np.float32)
+    end = _rotate_points(pts[2:], pts[1], root_angle).astype(np.float32)
+    end = _rotate_points(end, first[1], joint_angle).astype(np.float32)
+    return np.vstack((first, end)).astype(np.int32)
+
+
 def draw_character_cel(spec, palette, expression=None, pose=None, mouth_shape=None):
     """Build a transparent character cel; spec values override defaults."""
     s = character_spec(**(spec or {}))
@@ -98,16 +108,18 @@ def draw_character_cel(spec, palette, expression=None, pose=None, mouth_shape=No
     cel = np.zeros((700, 600, 4), np.uint8)
 
     # Back accessories and legs.
-    left_leg = _rotate_points([(245, 535), (235, 610), (220, 625)],
-                              (260, 535), pose.get("left_leg", 0.0))
-    right_leg = _rotate_points([(355, 535), (365, 610), (380, 625)],
-                               (340, 535), pose.get("right_leg", 0.0))
+    left_leg = _articulated_chain([(245, 535), (235, 580), (220, 625)],
+                                   (245, 535), pose.get("left_leg", 0.0),
+                                   pose.get("left_knee", 0.0))
+    right_leg = _articulated_chain([(355, 535), (365, 580), (380, 625)],
+                                    (355, 535), pose.get("right_leg", 0.0),
+                                    pose.get("right_knee", 0.0))
     _stroke(cel, left_leg, ink, 22)
     _stroke(cel, right_leg, ink, 22)
     _stroke(cel, left_leg, body, 15)
     _stroke(cel, right_leg, body, 15)
-    _ellipse(cel, (218, 630), (39, 18), secondary, ink, 5)
-    _ellipse(cel, (382, 630), (39, 18), secondary, ink, 5)
+    _ellipse(cel, tuple(left_leg[-1]), (39, 18), secondary, ink, 5)
+    _ellipse(cel, tuple(right_leg[-1]), (39, 18), secondary, ink, 5)
 
     # Optional ears; styles alter silhouette, not the character identity.
     ear_style = s.get("ear_style", "round")
@@ -130,16 +142,30 @@ def draw_character_cel(spec, palette, expression=None, pose=None, mouth_shape=No
     half = int(150 * bw)
     top, bottom = int(380 - 45 * (bh-0.88)), int(565 + 35 * (bh-0.88))
     _ellipse(cel, (300, (top+bottom)//2), (half, (bottom-top)//2), body, ink, 8)
-    left_arm = _rotate_points([(300-half+8, 415), (145, 455), (132, 505)],
-                              (300-half+8, 415), pose.get("left_arm", 0.0))
-    right_arm = _rotate_points([(300+half-8, 415), (455, 455), (468, 505)],
-                               (300+half-8, 415), pose.get("right_arm", 0.0))
+    left_arm = _articulated_chain([(300-half+8, 415), (220, 455), (132, 505)],
+                                   (300-half+8, 415), pose.get("left_arm", 0.0),
+                                   pose.get("left_elbow", 0.0))
+    right_arm = _articulated_chain([(300+half-8, 415), (380, 455), (468, 505)],
+                                    (300+half-8, 415), pose.get("right_arm", 0.0),
+                                    pose.get("right_elbow", 0.0))
     _stroke(cel, left_arm, ink, 27)
     _stroke(cel, left_arm, body, 19)
     _stroke(cel, right_arm, ink, 27)
     _stroke(cel, right_arm, body, 19)
-    _ellipse(cel, (130, 511), (21, 17), skin, ink, 4)
-    _ellipse(cel, (470, 511), (21, 17), skin, ink, 4)
+    hand_styles = {"open": "open", "fist": "fist", "point": "point"}
+    for endpoint, side in ((left_arm[-1], "left"), (right_arm[-1], "right")):
+        hand = pose.get(side + "_hand", "open")
+        hx, hy = int(endpoint[0]), int(endpoint[1])
+        if hand == "open":
+            _ellipse(cel, (hx, hy), (21, 17), skin, ink, 4)
+        elif hand == "fist":
+            _ellipse(cel, (hx, hy), (17, 17), skin, ink, 4)
+        elif hand == "point":
+            _ellipse(cel, (hx, hy), (16, 15), skin, ink, 4)
+            _stroke(cel, [(hx, hy-7), (hx+18, hy-18)], ink, 8)
+            _stroke(cel, [(hx, hy-7), (hx+18, hy-18)], skin, 5)
+        else:
+            raise ValueError("hand pose must be open, fist or point")
 
     # Neck and head scale.
     _ellipse(cel, (300, 330), (48, 45), skin, ink, 5)
@@ -202,6 +228,15 @@ def draw_character_cel(spec, palette, expression=None, pose=None, mouth_shape=No
         cv2.ellipse(cel, (300, 270), (29, 22), 0, 15, 165, (*ink, 255), 5, cv2.LINE_AA)
     else:
         raise ValueError("mouth must be auto, closed, open, wide, round, frown or smile")
+
+    head_angle = float(np.clip(pose.get("head_rotation", 0.0), -35, 35))
+    if head_angle:
+        x0, y0, x1, y1 = 80, 35, 520, 390
+        patch = cel[y0:y1, x0:x1].copy()
+        matrix = cv2.getRotationMatrix2D((300-x0, 225-y0), head_angle, 1.0)
+        cel[y0:y1, x0:x1] = cv2.warpAffine(
+            patch, matrix, (x1-x0, y1-y0), flags=cv2.INTER_LINEAR,
+            borderMode=cv2.BORDER_CONSTANT, borderValue=(0, 0, 0, 0))
 
     # Cheeks and optional simple scarf.
     cv2.ellipse(cel, (205, 270), (20, 9), 0, 0, 360, (238, 139, 139, 150), -1, cv2.LINE_AA)
