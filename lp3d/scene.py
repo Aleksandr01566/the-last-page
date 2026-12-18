@@ -11,6 +11,19 @@ class Camera:
     fov: float=42.0
     near: float=0.1
     far: float=100.0
+    keyframes: dict=field(default_factory=dict)
+    def transform_at(self,frame):
+        if not self.keyframes: return np.asarray(self.position,np.float32),np.asarray(self.target,np.float32),float(self.fov)
+        keys=sorted(self.keyframes)
+        if frame<=keys[0]: lo=hi=keys[0]; t=0.0
+        elif frame>=keys[-1]: lo=hi=keys[-1]; t=0.0
+        else:
+            lo=max(k for k in keys if k<=frame); hi=min(k for k in keys if k>=frame); t=(frame-lo)/(hi-lo)
+        a=self.keyframes[lo]; b=self.keyframes[hi]
+        def mix(key,base):
+            x=np.asarray(a.get(key,base),np.float32); y=np.asarray(b.get(key,base),np.float32)
+            return x*(1-t)+y*t
+        return mix("position",self.position),mix("target",self.target),float(mix("fov",(self.fov,)))
 @dataclass
 class Light:
     direction: tuple=(-0.4,-0.6,-1.0)
