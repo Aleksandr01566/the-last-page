@@ -1,6 +1,6 @@
 import unittest
 import numpy as np
-from lp.character2d import (character_spec, draw_character_cel,
+from lp.character2d import (character_spec, character_hand_positions, draw_character_cel,
                             render_character, EXPRESSIONS)
 from lp.style2d import get_palette
 
@@ -34,6 +34,35 @@ class TestCharacter2D(unittest.TestCase):
         frame = np.zeros((360, 640, 3), np.uint8)
         render_character(frame, get_palette("warm"), character_spec(), "happy")
         self.assertGreater(np.count_nonzero(frame), 1000)
+
+    def test_hand_positions_follow_arm_pose(self):
+        base = character_hand_positions(character_spec(), frame_size=(640, 360))
+        moved = character_hand_positions(
+            character_spec(),
+            pose={"right_arm": -35, "right_elbow": 20},
+            frame_size=(640, 360))
+        self.assertNotEqual(base["right_hand"], moved["right_hand"])
+        self.assertEqual(base["left_hand"], moved["left_hand"])
+
+    def test_hand_positions_follow_torso_and_bob(self):
+        base = character_hand_positions(character_spec(), frame_size=(640, 360))
+        leaned = character_hand_positions(
+            character_spec(), pose={"torso_rotation": 12, "bob": 10},
+            frame_size=(640, 360))
+        self.assertNotEqual(base["left_hand"], leaned["left_hand"])
+        self.assertGreater(leaned["left_hand"][1], base["left_hand"][1])
+
+    def test_hand_positions_match_character_placement(self):
+        centered = character_hand_positions(
+            character_spec(), center=(0.5, 0.5), scale=0.5,
+            frame_size=(800, 600))
+        shifted = character_hand_positions(
+            character_spec(), center=(0.6, 0.4), scale=0.5,
+            frame_size=(800, 600))
+        self.assertAlmostEqual(shifted["right_hand"][0] -
+                               centered["right_hand"][0], 80)
+        self.assertAlmostEqual(shifted["right_hand"][1] -
+                               centered["right_hand"][1], -60)
 
     def test_invalid_frame_is_rejected(self):
         with self.assertRaises(ValueError):
