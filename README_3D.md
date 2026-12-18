@@ -17,3 +17,7 @@ Or render an editable JSON scene:
 ## Documentation
 
 See docs/CARTOON_3D.md for architecture, animation APIs, current limitations and next milestones.
+
+## Additional 2D + 2.5D cartoon style
+
+A separate hand-drawn 2D character style with painted background planes, camera parallax and five colour palettes is being developed alongside the 3D backend. See [docs/2D_25D_STYLE.md](docs/2D_25D_STYLE.md). The original Anime shots are preserved.
