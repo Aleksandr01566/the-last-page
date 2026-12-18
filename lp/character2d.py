@@ -214,6 +214,21 @@ def draw_character_cel(spec, palette, expression=None, pose=None, mouth_shape=No
     elif hair_style != "none":
         raise ValueError("hair_style must be tuft, bob or none")
 
+    headwear = s.get("headwear", "none")
+    if headwear == "cap":
+        hat_color = _color(s.get("accessory_color", "accent2"), palette, secondary)
+        _shape(cel, [(170, 140), (185, 90), (235, 65), (365, 65),
+                     (415, 90), (430, 140), (385, 132), (215, 132)],
+               hat_color, ink, 6)
+        _stroke(cel, [(170, 140), (430, 140)], ink, 8)
+    elif headwear == "beanie":
+        hat_color = _color(s.get("accessory_color", "accent2"), palette, secondary)
+        _ellipse(cel, (300, 112), (132, 72), hat_color, ink, 6)
+        cv2.rectangle(cel, (175, 112), (425, 145), (*hat_color, 255), -1)
+        _stroke(cel, [(175, 145), (425, 145)], ink, 6)
+    elif headwear != "none":
+        raise ValueError("headwear must be none, cap or beanie")
+
     # Face layout is deliberately shared so expressions can be swapped at runtime.
     if blink or expression == "sleepy":
         _stroke(cel, [(220, 222), (245, 225), (270, 222)], eye, 7)
@@ -228,6 +243,17 @@ def draw_character_cel(spec, palette, expression=None, pose=None, mouth_shape=No
         cv2.ellipse(cel, (352+gaze_x, 222+gaze_y), (8, eye_h), 0, 0, 360, (*eye, 255), -1, cv2.LINE_AA)
         cv2.circle(cel, (245+gaze_x, 215+gaze_y), 4, (255, 255, 255, 255), -1, cv2.LINE_AA)
         cv2.circle(cel, (349+gaze_x, 215+gaze_y), 4, (255, 255, 255, 255), -1, cv2.LINE_AA)
+
+    face_accessory = s.get("face_accessory", "none")
+    if face_accessory == "glasses":
+        cv2.ellipse(cel, (245, 220), (36, 31), 0, 0, 360, (*ink, 255), 5, cv2.LINE_AA)
+        cv2.ellipse(cel, (355, 220), (36, 31), 0, 0, 360, (*ink, 255), 5, cv2.LINE_AA)
+        _stroke(cel, [(281, 218), (319, 218)], ink, 5)
+    elif face_accessory == "monocle":
+        cv2.ellipse(cel, (245, 220), (38, 34), 0, 0, 360, (*ink, 255), 6, cv2.LINE_AA)
+        _stroke(cel, [(220, 252), (212, 286)], ink, 3)
+    elif face_accessory != "none":
+        raise ValueError("face_accessory must be none, glasses or monocle")
 
     if expression == "angry":
         _stroke(cel, [(218, 188), (258, 201)], ink, 7)
@@ -296,8 +322,13 @@ def draw_character_cel(spec, palette, expression=None, pose=None, mouth_shape=No
                      (300, 425), (240, 405)], scarf, ink, 4)
         _shape(cel, [(300, 410), (325, 425), (302, 465), (280, 425)],
                secondary, ink, 3)
+    elif s.get("accessory") == "bowtie":
+        bow = _color(s.get("accessory_color", "accent2"), palette, (117, 185, 232))
+        _shape(cel, [(270, 382), (300, 400), (270, 418)], bow, ink, 4)
+        _shape(cel, [(330, 382), (300, 400), (330, 418)], bow, ink, 4)
+        _ellipse(cel, (300, 400), (9, 9), secondary, ink, 3)
     elif s.get("accessory") not in (None, "none"):
-        raise ValueError("accessory must be scarf or none")
+        raise ValueError("accessory must be scarf, bowtie or none")
     if bob:
         matrix = np.float32([[1, 0, 0], [0, 1, bob]])
         cel = cv2.warpAffine(cel, matrix, (600, 700), flags=cv2.INTER_LINEAR,
