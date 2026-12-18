@@ -19,6 +19,8 @@ def finish_frame(frame, style="storybook", seed=0, quality="medium"):
     image = np.asarray(frame)
     if image.dtype != np.uint8 or image.ndim != 3 or image.shape[2] != 3:
         raise ValueError("frame must be an RGB uint8 image")
+    if quality not in ("draft", "medium", "high"):
+        raise ValueError("quality must be draft, medium or high")
     h, w = image.shape[:2]
     scale = min(w / 960.0, h / 540.0)
     # Large-to-small brush passes establish broad painted masses, then detail.
