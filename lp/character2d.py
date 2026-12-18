@@ -6,6 +6,7 @@ Coordinates are authored on a transparent 600x700 cel and composited into a
 scene frame.
 """
 from copy import deepcopy
+import math
 import cv2
 import numpy as np
 
