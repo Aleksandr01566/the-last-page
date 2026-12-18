@@ -38,10 +38,10 @@
     {
       "id": "giver",
       "center": [
-        0.35,
-        0.61
+        0.26,
+        0.63
       ],
-      "scale": 0.7,
+      "scale": 0.62,
       "character": {
         "name": "Mira",
         "body_color": "accent1",
@@ -112,10 +112,10 @@
     {
       "id": "receiver",
       "center": [
-        0.65,
-        0.61
+        0.55,
+        0.63
       ],
-      "scale": 0.7,
+      "scale": 0.62,
       "character": {
         "name": "Tomo",
         "body_color": "accent3",
@@ -183,10 +183,10 @@
     {
       "id": "old_gardener",
       "center": [
-        0.88,
-        0.62
+        0.84,
+        0.63
       ],
-      "scale": 0.48,
+      "scale": 0.44,
       "z": 0.2,
       "character": {
         "name": "Bram",
