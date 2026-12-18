@@ -1,6 +1,6 @@
 import unittest
 import numpy as np
-from lp.animation2d import CharacterTrack, render_character_at_frame
+from lp.animation2d import (CharacterTrack, render_character_at_frame,\n                            AutoBlinkTrack, gaze_towards)
 from lp.character2d import character_spec
 from lp.style2d import get_palette
 
@@ -73,6 +73,44 @@ class TestCharacterAnimation2D(unittest.TestCase):
         with self.assertRaises(ValueError):
             draw_character_cel(character_spec(), get_palette("bright"),
                                pose={"viseme": "UNKNOWN"})
+
+    def test_auto_blink_is_periodic_and_deterministic(self):
+        blink = AutoBlinkTrack(fps=10, interval_seconds=1.0,
+                               duration_seconds=0.2)
+        self.assertTrue(blink.evaluate(0))
+        self.assertTrue(blink.evaluate(1))
+        self.assertFalse(blink.evaluate(3))
+        self.assertTrue(blink.evaluate(10))
+
+    def test_gaze_towards_returns_bounded_offsets(self):
+        gaze = gaze_towards((100, 100), (200, 50))
+        self.assertGreater(gaze["gaze_x"], 0)
+        self.assertLess(gaze["gaze_y"], 0)
+        self.assertLessEqual(abs(gaze["gaze_x"]), 8)
+        self.assertLessEqual(abs(gaze["gaze_y"]), 6)
+
+    def test_torso_rotation_changes_character_pose(self):
+        palette = get_palette("bright")
+        a = np.zeros((360, 640, 3), np.uint8)
+        b = np.zeros((360, 640, 3), np.uint8)
+        track = CharacterTrack([{"frame": 0}])
+        tilted = CharacterTrack([{"frame": 0, "torso_rotation": 14}])
+        render_character_at_frame(a, palette, character_spec(), track, 0)
+        render_character_at_frame(b, palette, character_spec(), tilted, 0)
+        self.assertFalse(np.array_equal(a, b))
+
+    def test_auto_blink_changes_rendered_character(self):
+        palette = get_palette("bright")
+        open_frame = np.zeros((360, 640, 3), np.uint8)
+        blink_frame = np.zeros((360, 640, 3), np.uint8)
+        track = CharacterTrack([{"frame": 0}])
+        blink = AutoBlinkTrack(fps=10, interval_seconds=1,
+                               duration_seconds=.2)
+        render_character_at_frame(open_frame, palette, character_spec(),
+                                  track, 3, auto_blink=blink)
+        render_character_at_frame(blink_frame, palette, character_spec(),
+                                  track, 0, auto_blink=blink)
+        self.assertFalse(np.array_equal(open_frame, blink_frame))
 
     def test_track_renders_character_frame(self):
         frame = np.zeros((360, 640, 3), np.uint8)
