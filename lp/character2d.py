@@ -277,6 +277,52 @@ def draw_character_cel(spec, palette, expression=None, pose=None, mouth_shape=No
     return cel
 
 
+def character_hand_positions(spec=None, pose=None, center=(0.5, 0.58),
+                             scale=0.72, frame_size=(640, 360)):
+    """Return left/right hand centers in scene pixel coordinates.
+
+    The calculation follows the same arm articulation, torso rotation, bob,
+    normalized placement and resize geometry as render_character. The result
+    can be passed directly to PropInteractionTrack.evaluate().
+    """
+    s = character_spec(**(spec or {}))
+    pose = dict(pose or {})
+    if not 0.1 <= float(scale) <= 1.5:
+        raise ValueError("scale must be between 0.1 and 1.5")
+    if len(frame_size) != 2 or min(int(frame_size[0]), int(frame_size[1])) <= 0:
+        raise ValueError("frame_size must be (width, height) with positive values")
+    if len(center) != 2:
+        raise ValueError("center must contain normalized x and y")
+    bw = float(np.clip(s.get("body_width", .78), .45, 1.15))
+    half = int(150 * bw)
+    left = _articulated_chain([(300-half+8, 415), (220, 455), (132, 505)],
+                              (300-half+8, 415), pose.get("left_arm", 0.0),
+                              pose.get("left_elbow", 0.0))[-1].astype(np.float32)
+    right = _articulated_chain([(300+half-8, 415), (380, 455), (468, 505)],
+                               (300+half-8, 415), pose.get("right_arm", 0.0),
+                               pose.get("right_elbow", 0.0))[-1].astype(np.float32)
+    angle = float(np.clip(pose.get("torso_rotation", 0.0), -20, 20))
+    if angle:
+        matrix = cv2.getRotationMatrix2D((300, 390), angle, 1.0)
+        left = matrix[:, :2] @ left + matrix[:, 2]
+        right = matrix[:, :2] @ right + matrix[:, 2]
+    bob = float(np.clip(float(pose.get("bob", 0.0)), -35, 35))
+    left[1] += bob
+    right[1] += bob
+
+    width, height = int(frame_size[0]), int(frame_size[1])
+    cel_width = max(1, int(width * float(scale)))
+    cel_height = max(1, int(cel_width * 700 / 600))
+    x = int(width * float(center[0]) - cel_width / 2)
+    y = int(height * float(center[1]) - cel_height / 2)
+    sx, sy = cel_width / 600.0, cel_height / 700.0
+
+    def to_scene(point):
+        return (x + float(point[0]) * sx, y + float(point[1]) * sy)
+
+    return {"left_hand": to_scene(left), "right_hand": to_scene(right)}
+
+
 def render_character(frame, palette, spec=None, expression=None,
                      center=(0.5, 0.58), scale=0.72, pose=None,
                      mouth_shape=None):
