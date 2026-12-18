@@ -19,6 +19,7 @@ from lp.cam import Camera3D
 from lp.parallax import ParallaxStage
 from lp.style2d import get_palette
 from lp.character2d import character_spec, render_character
+from lp.animation2d import CharacterTrack, render_character_at_frame
 
 
 def rgba_canvas(h, w):
@@ -79,7 +80,7 @@ def make_plates(w, h, palette):
     return sky, hills, town, trees
 
 
-def render(output, width=960, height=540, palette_name="playful", character_path=None, expression="happy"):
+def render(output, width=960, height=540, palette_name="playful", character_path=None, expression="happy", animation_path=None, frame_index=0):
     palette = get_palette(palette_name)
     sky, hills, town, trees = make_plates(width, height, palette)
     focal = 550.0 * width / 960.0
@@ -105,8 +106,15 @@ def render(output, width=960, height=540, palette_name="playful", character_path
     spec_path = Path(character_path) if character_path else ROOT / "examples" / "character_template.json"
     with spec_path.open("r", encoding="utf-8") as handle:
         spec = character_spec(**json.load(handle))
-    render_character(frame, palette, spec, expression=expression,
-                     center=(0.5, 0.60), scale=0.58)
+    if animation_path:
+        with Path(animation_path).open("r", encoding="utf-8") as handle:
+            track_data = json.load(handle)
+        track = CharacterTrack(track_data["keyframes"], fps=track_data.get("fps", 24))
+        render_character_at_frame(frame, palette, spec, track, frame_index,
+                                  center=(0.5, 0.60), scale=0.58)
+    else:
+        render_character(frame, palette, spec, expression=expression,
+                         center=(0.5, 0.60), scale=0.58)
     output = Path(output)
     output.parent.mkdir(parents=True, exist_ok=True)
     cv2.imwrite(str(output), frame[..., ::-1])
@@ -125,8 +133,12 @@ def main():
     parser.add_argument("--expression",
                         choices=("happy", "neutral", "sad", "surprised", "angry", "sleepy"),
                         default="happy")
+    parser.add_argument("--animation", default=None,
+                        help="JSON file containing fps and keyframes")
+    parser.add_argument("--frame", type=int, default=0,
+                        help="Frame index to evaluate from the animation track")
     args = parser.parse_args()
-    path = render(args.output, args.width, args.height, args.palette,\n                  args.character, args.expression)
+    path = render(args.output, args.width, args.height, args.palette, args.character, args.expression, args.animation, args.frame)
     print("Saved 2D + 2.5D sample frame:", path)
 
 
