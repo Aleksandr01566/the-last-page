@@ -203,7 +203,8 @@ def load_project(path):
     return {"width": width, "height": height, "fps": fps, "frames": frames,
             "palette": palette, "stage": stage, "actors": actors, "props": props,
             "camera_keyframes": camera_keys,
-            "audio": _load_audio_config(data.get("audio"), path.parent),\n            "art_style": data.get("art_style", "storybook")}
+            "audio": _load_audio_config(data.get("audio"), path.parent),
+            "art_style": data.get("art_style", "storybook")}
 
 
 def _draw_prop(frame, prop, transform):
@@ -346,7 +347,8 @@ def render_frame(project, frame_index):
                              pose=payload["pose"], mouth_shape=payload["mouth"])
         else:
             _draw_prop(frame, payload[0], payload[1])
-    return frame
+    return finish_frame(frame, style=project.get("art_style", "storybook"),
+                        seed=1701, quality=project.get("paint_quality", "medium"))
 
 
 def render_video(project, output, quality="medium"):
