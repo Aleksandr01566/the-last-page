@@ -5,7 +5,7 @@ The original hand-painted Anime renderer and all original shots remain untouched
 ## Included
 
 - Procedural triangle meshes: sphere, box, cylinder and cone.
-- Perspective camera and object transforms with deterministic keyframe interpolation.
+- Perspective camera and object transforms with deterministic keyframe interpolation, including camera moves.
 - CPU triangle rasterizer with depth buffer and directional/ambient lighting.
 - Skeletal deformation using linear-blend skinning.
 - Facial morph targets with animated weights.
