@@ -82,8 +82,8 @@ def make_plates(w, h, palette, painterly=False):
     if painterly:
         # Reuse the original hand-painted foliage system as a true scene layer:
         # bristle-built pine masses, bark strokes and individually painted grass.
-        painted = Canvas(h, w, img=trees.astype(np.float32) / 255.0, layer=True)
-        painted.a[:] = 1.0
+        painted = Canvas(h, w, img=trees[..., :3].astype(np.float32) / 255.0, layer=True)
+        painted.a[:] = trees[..., 3].astype(np.float32) / 255.0
         foliage = ("#315b43", "#477b50", "#66975b", "#91ad68", "#c1c17d")
         bark = ("#60483b", "#806047", "#a47b55", "#c39a68")
         for idx, (x, y, height) in enumerate(((34, 385, 1.0), (515, 385, .82),
