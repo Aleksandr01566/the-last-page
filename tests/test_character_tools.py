@@ -8,6 +8,12 @@ class CharacterToolsTests(unittest.TestCase):
         rig=SkeletalRig([bone],np.ones((2,1),np.float32))
         moved=rig.deform(vertices,10)
         np.testing.assert_allclose(moved[:,2],[1,1],atol=1e-5)
+    def test_child_bone_follows_parent_rotation(self):
+        vertices=np.array([[1,0,0]],np.float32)
+        bones=[Bone("root",bind_translation=(0,0,0),poses={0:{"rotation":(0,0,0)},10:{"rotation":(0,0,np.pi/2)}}),Bone("tip",parent="root",bind_translation=(1,0,0))]
+        rig=SkeletalRig(bones,np.array([[0,1]],np.float32))
+        moved=rig.deform(vertices,10)
+        np.testing.assert_allclose(moved[0,:2],[0,1],atol=1e-4)
     def test_morph_target(self):
         v=np.zeros((2,3),np.float32); d=np.ones((2,3),np.float32)
         out=apply_morphs(v,[MorphTarget("smile",d)],{"smile":0.5})
