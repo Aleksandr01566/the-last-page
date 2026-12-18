@@ -34,11 +34,16 @@ pipeline demonstration, not finished broadcast-quality character art.
 
 - `width`, `height`, `fps`, `frames`, `palette`: render settings.
 - `camera_keyframes`: optional frame-indexed 3D `eye`/`target` and focal length. Position and focal length interpolate smoothly, producing 2.5D parallax camera moves.
-- `background_layers`: optional local PNG/JPEG RGB or RGBA plates with `image`, `depth`, and optional world dimensions, `bottom`, `fog` and `name`. Paths are relative to the project JSON file. If omitted, the built-in painted village plates are used.
-- `actors`: unique `id`, character design JSON, normalized `center`, `scale`,
-  keyframed performance, optional blink timing and dialogue viseme cues.
-- Actor keyframes support the documented body/face channels. They also accept
-  `center_x`, `center_y` and `scale` for animated screen-space placement, plus
+- `background_layers`: optional local PNG/JPEG RGB or RGBA plates with `image`, `depth`, and optional world dimensions, `bottom`, `fog` and `name`. Paths are relative to the project JSON file. The top image row remains the top of the projected plate. If omitted, the built-in painted village plates are used.
+- `actors`: unique `id`, character design JSON, keyframed performance,
+  optional blink timing and dialogue viseme cues. For camera-integrated
+  placement, set `world_position: [x, y, z]` and `world_height` (world units).
+  The actor is projected through the active camera and follows camera moves;
+  keyframes may animate its `world_x`, `world_y` and `world_z` channels.
+  Without `world_position`, the legacy normalized `center` and `scale`
+  keep the actor in screen space.
+- Actor keyframes support the documented body/face channels. Screen-space
+  actors also accept `center_x`, `center_y` and `scale`, plus
   `left_hand_target_x/y` and `right_hand_target_x/y` scene-pixel targets for
   two-bone arm IK. The sample parcel handoff uses these targets so both hands
   meet at the transfer point.
