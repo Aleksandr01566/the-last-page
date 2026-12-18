@@ -28,7 +28,7 @@ DEFAULT_CHARACTER = {
     "expression": "happy",
 }
 
-EXPRESSIONS = ("happy", "neutral", "sad", "surprised", "angry", "sleepy")
+EXPRESSIONS = ("happy", "neutral", "sad", "surprised", "angry", "sleepy", "curious")
 
 
 def character_spec(**overrides):
@@ -238,7 +238,7 @@ def draw_character_cel(spec, palette, expression=None, pose=None, mouth_shape=No
         _stroke(cel, [(220, 222), (245, 225), (270, 222)], eye, 7)
         _stroke(cel, [(330, 222), (355, 225), (380, 222)], eye, 7)
     else:
-        eye_h = 13 if expression == "surprised" else 10
+        eye_h = 13 if expression in ("surprised", "curious") else 10
         _ellipse(cel, (245, 220), (18, eye_h+8), (255, 250, 238), ink, 3)
         _ellipse(cel, (355, 220), (18, eye_h+8), (255, 250, 238), ink, 3)
         gaze_x = int(np.clip(float(pose.get("gaze_x", 0.0)), -8, 8))
