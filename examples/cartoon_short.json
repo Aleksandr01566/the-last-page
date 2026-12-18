@@ -1,0 +1,66 @@
+{
+  "width": 960,
+  "height": 540,
+  "fps": 24,
+  "frames": 144,
+  "palette": "playful",
+  "actors": [
+    {
+      "id": "giver",
+      "center": [0.39, 0.60],
+      "scale": 0.55,
+      "character": {
+        "name": "Mira",
+        "body_color": "accent1",
+        "hair_color": "accent3",
+        "ear_style": "round",
+        "hair_style": "bob",
+        "accessory": "scarf"
+      },
+      "auto_blink": {"interval_seconds": 3.1, "phase_seconds": 0.2},
+      "keyframes": [
+        {"frame": 0, "expression": "happy", "mouth": "smile", "right_arm": -8, "right_elbow": 8, "right_hand": "open", "left_arm": 0, "left_elbow": 0, "gaze_x": 2, "gaze_y": 0},
+        {"frame": 36, "expression": "surprised", "mouth": "round", "right_arm": -30, "right_elbow": 18, "right_hand": "open", "head_rotation": -5, "gaze_x": 6, "gaze_y": -1},
+        {"frame": 72, "expression": "happy", "mouth": "smile", "right_arm": -18, "right_elbow": 8, "right_hand": "fist", "head_rotation": 0, "gaze_x": 4, "gaze_y": 0},
+        {"frame": 143, "expression": "happy", "mouth": "smile", "right_arm": 0, "right_elbow": 0, "right_hand": "open", "gaze_x": 0, "gaze_y": 0}
+      ]
+    },
+    {
+      "id": "receiver",
+      "center": [0.64, 0.60],
+      "scale": 0.55,
+      "character": {
+        "name": "Tomo",
+        "body_color": "accent3",
+        "hair_color": "accent2",
+        "skin_color": "#f2c49b",
+        "ear_style": "point",
+        "hair_style": "tuft",
+        "accessory": "none"
+      },
+      "auto_blink": {"interval_seconds": 3.6, "phase_seconds": 1.1},
+      "keyframes": [
+        {"frame": 0, "expression": "neutral", "mouth": "closed", "left_arm": 28, "left_elbow": -12, "left_hand": "open", "gaze_x": -5, "gaze_y": 0},
+        {"frame": 36, "expression": "surprised", "mouth": "round", "left_arm": 10, "left_elbow": -20, "left_hand": "open", "head_rotation": 5, "gaze_x": -3, "gaze_y": -1},
+        {"frame": 72, "expression": "happy", "mouth": "smile", "left_arm": 0, "left_elbow": 0, "left_hand": "fist", "head_rotation": 0, "gaze_x": -2, "gaze_y": 0},
+        {"frame": 143, "expression": "happy", "mouth": "smile", "left_arm": 0, "left_elbow": 0, "left_hand": "open", "gaze_x": 0, "gaze_y": 0}
+      ]
+    }
+  ],
+  "props": [
+    {
+      "id": "parcel",
+      "shape": "rect",
+      "size": [52, 38],
+      "fill": "#f3c66e",
+      "outline": "#342b45",
+      "giver": "giver",
+      "receiver": "receiver",
+      "keyframes": [
+        {"frame": 0, "x": 0, "y": 0, "rotation": -8, "attachment": "giver_right_hand", "offset": [14, -5]},
+        {"frame": 60, "x": 0, "y": 0, "rotation": 0, "attachment": "receiver_left_hand", "offset": [-8, -5]},
+        {"frame": 143, "x": 0, "y": 0, "rotation": 4, "attachment": "receiver_left_hand", "offset": [-8, -5]}
+      ]
+    }
+  ]
+}
