@@ -1,0 +1,10 @@
+{
+  "shots": [
+    {
+      "project": "cartoon_short.json"
+    },
+    {
+      "project": "cartoon_short_closeup.json"
+    }
+  ]
+}
