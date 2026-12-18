@@ -79,11 +79,13 @@ def make_plates(w, h, palette):
 
 def draw_2d_fox(frame, palette):
     """Draw a clean, flat 2D cel on top of the perspective background."""
-    ink = (47, 39, 55)
-    cream = (255, 225, 179)
-    orange = (244, 139, 69)
-    shadow = (183, 91, 67)
-    white = (255, 250, 229)
+    def rgb8(value):
+        value = value.lstrip("#")
+        return tuple(int(value[i:i+2], 16) for i in (0, 2, 4))
+    ink = rgb8(palette.ink)
+    cream = rgb8(palette.highlight)
+    orange = rgb8(palette.accents[1])
+    white = rgb8(palette.highlight)
     # Tail behind body.
     cv2.ellipse(frame, (570, 405), (78, 35), -28, 0, 360, ink, -1, cv2.LINE_AA)
     cv2.ellipse(frame, (570, 400), (69, 26), -28, 0, 360, orange, -1, cv2.LINE_AA)
@@ -136,11 +138,12 @@ def render(output, width=960, height=540, palette_name="playful"):
         stage.add_layer(image, depth=plane_y, width=world_w,
                         height=world_h, bottom=3.0-world_h/2, name=name)
     frame = stage.render()
+    # Draw the 2D character in display-space uint8, above the perspective set.
+    frame = (np.clip(frame, 0, 1) * 255).astype(np.uint8)
     draw_2d_fox(frame, palette)
-    frame = np.clip(frame, 0, 1)
     output = Path(output)
     output.parent.mkdir(parents=True, exist_ok=True)
-    cv2.imwrite(str(output), (frame[..., ::-1] * 255).astype(np.uint8))
+    cv2.imwrite(str(output), frame[..., ::-1])
     return output
 
 
