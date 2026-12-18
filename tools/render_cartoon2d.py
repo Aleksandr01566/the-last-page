@@ -129,7 +129,9 @@ def load_project(path):
                             bottom=float(layer.get("bottom", 3.0-world_height/2)),
                             fog=layer.get("fog"), name=layer.get("name", image_path.stem))
     else:
-        sky, hills, town, trees = make_plates(width, height, palette)
+        sky, hills, town, trees = make_plates(
+            width, height, palette,
+            painterly=data.get("art_style", "storybook") == "storybook")
         for image, depth, name in ((sky, 16.0, "sky"), (hills, 10.0, "hills"),
                                    (town, 6.0, "village"), (trees, 3.0, "foreground")):
             distance = depth + 8.0
