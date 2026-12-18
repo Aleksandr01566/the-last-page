@@ -17,8 +17,9 @@ def render(scene,frame=0,outline=False,supersample=1):
     bg=np.clip(np.asarray(scene.background,np.float32),0,1)
     image=np.empty((h,w,3),np.uint8); image[:]=(bg[::-1]*255).astype(np.uint8)
     depth=np.full((h,w),np.inf,np.float32)
-    cam=scene.camera; view=_look_at(cam.position,cam.target); pos=np.asarray(cam.position,np.float32)
-    focal=(h/2)/math.tan(math.radians(cam.fov)/2)
+    cam=scene.camera; cam_pos,cam_target,cam_fov=cam.transform_at(frame)
+    view=_look_at(cam_pos,cam_target); pos=np.asarray(cam_pos,np.float32)
+    focal=(h/2)/math.tan(math.radians(cam_fov)/2)
     ld=np.asarray(scene.light.direction,np.float32); ld/=np.linalg.norm(ld)+1e-8
     for obj in scene.objects:
         p,r,s=obj.transform_at(frame); rot=_rotation(r)
