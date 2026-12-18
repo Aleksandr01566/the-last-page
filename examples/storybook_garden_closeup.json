@@ -1,0 +1,264 @@
+{
+  "width": 960,
+  "height": 540,
+  "fps": 24,
+  "frames": 120,
+  "palette": "warm",
+  "camera_keyframes": [
+    {
+      "frame": 0,
+      "eye": [
+        0.2,
+        -6.8,
+        3
+      ],
+      "target": [
+        0.1,
+        8,
+        3
+      ],
+      "focal": 640
+    },
+    {
+      "frame": 119,
+      "eye": [
+        0.45,
+        -6.2,
+        3.15
+      ],
+      "target": [
+        0.2,
+        8,
+        3
+      ],
+      "focal": 670
+    }
+  ],
+  "actors": [
+    {
+      "id": "giver",
+      "center": [
+        0.35,
+        0.61
+      ],
+      "scale": 0.7,
+      "character": {
+        "name": "Mira",
+        "body_color": "accent1",
+        "hair_color": "accent3",
+        "ear_style": "round",
+        "hair_style": "bob",
+        "accessory": "scarf",
+        "head_shape": "pear",
+        "body_shape": "soft",
+        "face_accessory": "glasses",
+        "design_style": "storybook",
+        "body_width": 0.92,
+        "head_scale": 1.08,
+        "skin_color": "#eabf91",
+        "accessory_color": "#d85e4e"
+      },
+      "auto_blink": {
+        "interval_seconds": 3.1,
+        "phase_seconds": 0.2
+      },
+      "keyframes": [
+        {
+          "frame": 0,
+          "expression": "happy",
+          "mouth": "smile",
+          "right_arm": -8,
+          "right_elbow": 8,
+          "right_hand": "open",
+          "left_arm": 0,
+          "left_elbow": 0,
+          "gaze_x": 2,
+          "gaze_y": 0
+        },
+        {
+          "frame": 36,
+          "expression": "surprised",
+          "mouth": "round",
+          "right_arm": -30,
+          "right_elbow": 18,
+          "right_hand": "open",
+          "head_rotation": -5,
+          "gaze_x": 6,
+          "gaze_y": -1
+        },
+        {
+          "frame": 72,
+          "expression": "happy",
+          "mouth": "smile",
+          "right_arm": -18,
+          "right_elbow": 8,
+          "right_hand": "fist",
+          "head_rotation": 0,
+          "gaze_x": 4,
+          "gaze_y": 0
+        },
+        {
+          "frame": 143,
+          "expression": "happy",
+          "mouth": "smile",
+          "right_arm": 0,
+          "right_elbow": 0,
+          "right_hand": "open",
+          "gaze_x": 0,
+          "gaze_y": 0
+        }
+      ]
+    },
+    {
+      "id": "receiver",
+      "center": [
+        0.65,
+        0.61
+      ],
+      "scale": 0.7,
+      "character": {
+        "name": "Tomo",
+        "body_color": "accent3",
+        "hair_color": "accent2",
+        "skin_color": "#c78f6c",
+        "ear_style": "none",
+        "hair_style": "tuft",
+        "accessory": "none",
+        "head_shape": "round",
+        "body_shape": "round",
+        "headwear": "cap",
+        "design_style": "storybook",
+        "head_scale": 0.94,
+        "body_width": 0.96
+      },
+      "auto_blink": {
+        "interval_seconds": 3.6,
+        "phase_seconds": 1.1
+      },
+      "keyframes": [
+        {
+          "frame": 0,
+          "expression": "neutral",
+          "mouth": "closed",
+          "left_arm": 28,
+          "left_elbow": -12,
+          "left_hand": "open",
+          "gaze_x": -5,
+          "gaze_y": 0
+        },
+        {
+          "frame": 36,
+          "expression": "surprised",
+          "mouth": "round",
+          "left_arm": 10,
+          "left_elbow": -20,
+          "left_hand": "open",
+          "head_rotation": 5,
+          "gaze_x": -3,
+          "gaze_y": -1
+        },
+        {
+          "frame": 72,
+          "expression": "happy",
+          "mouth": "smile",
+          "left_arm": 0,
+          "left_elbow": 0,
+          "left_hand": "fist",
+          "head_rotation": 0,
+          "gaze_x": -2,
+          "gaze_y": 0
+        },
+        {
+          "frame": 143,
+          "expression": "happy",
+          "mouth": "smile",
+          "left_arm": 0,
+          "left_elbow": 0,
+          "left_hand": "open",
+          "gaze_x": 0,
+          "gaze_y": 0
+        }
+      ]
+    },
+    {
+      "id": "old_gardener",
+      "center": [
+        0.88,
+        0.62
+      ],
+      "scale": 0.48,
+      "z": 0.2,
+      "character": {
+        "name": "Bram",
+        "design_style": "storybook",
+        "body_color": "#78945e",
+        "secondary_color": "#f0d7a4",
+        "skin_color": "#c98566",
+        "hair_color": "#d9c18c",
+        "head_scale": 1.13,
+        "head_shape": "pear",
+        "body_width": 1.02,
+        "body_height": 0.9,
+        "ear_style": "round",
+        "hair_style": "none",
+        "body_shape": "soft",
+        "accessory": "scarf",
+        "accessory_color": "#d5a45f",
+        "headwear": "none"
+      },
+      "auto_blink": {
+        "interval_seconds": 3.2,
+        "phase_seconds": 0.7
+      },
+      "keyframes": [
+        {
+          "frame": 0,
+          "expression": "curious",
+          "mouth": "closed",
+          "left_arm": 8,
+          "left_elbow": -8,
+          "right_arm": -5,
+          "right_elbow": 6,
+          "gaze_x": -5,
+          "gaze_y": 0
+        },
+        {
+          "frame": 48,
+          "expression": "happy",
+          "mouth": "smile",
+          "left_arm": 0,
+          "left_elbow": 0,
+          "right_arm": 8,
+          "right_elbow": -5,
+          "gaze_x": -4,
+          "gaze_y": 0
+        },
+        {
+          "frame": 96,
+          "expression": "surprised",
+          "mouth": "round",
+          "left_arm": -8,
+          "left_elbow": 12,
+          "right_arm": -12,
+          "right_elbow": 8,
+          "gaze_x": -6,
+          "gaze_y": -1
+        },
+        {
+          "frame": 191,
+          "expression": "happy",
+          "mouth": "smile",
+          "left_arm": 0,
+          "left_elbow": 0,
+          "right_arm": 0,
+          "right_elbow": 0,
+          "gaze_x": -3,
+          "gaze_y": 0
+        }
+      ]
+    }
+  ],
+  "props": [],
+  "art_style": "storybook",
+  "paint_quality": "draft"
+}
