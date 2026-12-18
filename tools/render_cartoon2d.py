@@ -43,6 +43,29 @@ def load_project(path):
     path = Path(path)
     with path.open("r", encoding="utf-8") as handle:
         data = json.load(handle)
+    if "shots" in data:
+        if not isinstance(data["shots"], list) or not data["shots"]:
+            raise ValueError("shots must be a non-empty list")
+        shots = []
+        cursor = 0
+        reference = None
+        for shot in data["shots"]:
+            project_path = shot.get("project")
+            if not project_path:
+                raise ValueError("each shot requires a project JSON path")
+            subproject = load_project(path.parent / project_path)
+            if "shots" in subproject:
+                raise ValueError("nested shot playlists are not supported")
+            signature = (subproject["width"], subproject["height"], subproject["fps"])
+            if reference is None:
+                reference = signature
+            elif signature != reference:
+                raise ValueError("all shots must use the same width, height and fps")
+            shots.append({"start": cursor, "end": cursor + subproject["frames"],
+                          "project": subproject})
+            cursor += subproject["frames"]
+        return {"width": reference[0], "height": reference[1], "fps": reference[2],
+                "frames": cursor, "shots": shots}
     width = int(data.get("width", 960))
     height = int(data.get("height", 540))
     fps = int(data.get("fps", 24))
@@ -50,18 +73,42 @@ def load_project(path):
     if width < 320 or height < 180 or fps <= 0 or frames <= 0:
         raise ValueError("width/height must be at least 320x180; fps and frames must be positive")
     palette = get_palette(data.get("palette", "playful"))
-    sky, hills, town, trees = make_plates(width, height, palette)
     focal = 550.0 * width / 960.0
     camera = Camera3D(eye=(0.0, -8.0, 3.0), target=(0.0, 8.0, 3.0),
                       focal=focal, w=width, h=height)
     stage = ParallaxStage(camera=camera, width=width, height=height,
-                          background="#bfe3e8")
-    for image, depth, name in ((sky, 16.0, "sky"), (hills, 10.0, "hills"),
-                               (town, 6.0, "village"), (trees, 3.0, "foreground")):
-        distance = depth + 8.0
-        stage.add_layer(image, depth=depth, width=width*distance/focal,
-                        height=height*distance/focal,
-                        bottom=3.0-(height*distance/focal)/2, name=name)
+                          background=data.get("background", "#bfe3e8"))
+    background_layers = data.get("background_layers", [])
+    if background_layers:
+        for layer in background_layers:
+            image_path = Path(layer["image"])
+            if not image_path.is_absolute():
+                image_path = path.parent / image_path
+            image = cv2.imread(str(image_path), cv2.IMREAD_UNCHANGED)
+            if image is None:
+                raise ValueError("could not load background image: %s" % image_path)
+            if image.ndim == 3 and image.shape[2] == 4:
+                image = cv2.cvtColor(image, cv2.COLOR_BGRA2RGBA)
+            elif image.ndim == 3 and image.shape[2] == 3:
+                image = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
+            else:
+                raise ValueError("background layers must be RGB or RGBA images")
+            depth = float(layer["depth"])
+            distance = depth + 8.0
+            world_width = float(layer.get("world_width", width*distance/focal))
+            world_height = float(layer.get("world_height", height*distance/focal))
+            stage.add_layer(image, depth=depth, width=world_width,
+                            height=world_height,
+                            bottom=float(layer.get("bottom", 3.0-world_height/2)),
+                            fog=layer.get("fog"), name=layer.get("name", image_path.stem))
+    else:
+        sky, hills, town, trees = make_plates(width, height, palette)
+        for image, depth, name in ((sky, 16.0, "sky"), (hills, 10.0, "hills"),
+                                   (town, 6.0, "village"), (trees, 3.0, "foreground")):
+            distance = depth + 8.0
+            stage.add_layer(image, depth=depth, width=width*distance/focal,
+                            height=height*distance/focal,
+                            bottom=3.0-(height*distance/focal)/2, name=name)
     actors = []
     ids = set()
     for item in data.get("actors", []):
@@ -166,6 +213,13 @@ def _camera_at_frame(project, frame_index):
 
 def render_frame(project, frame_index):
     """Render one RGB frame, evaluating all actor and prop tracks at once."""
+    if "shots" in project:
+        if frame_index < 0 or frame_index >= project["frames"]:
+            raise ValueError("frame index is outside the shot playlist")
+        for shot in project["shots"]:
+            if shot["start"] <= frame_index < shot["end"]:
+                return render_frame(shot["project"], frame_index-shot["start"])
+        raise ValueError("frame index is not covered by a shot")
     camera = _camera_at_frame(project, frame_index)
     frame = (np.clip(project["stage"].render(camera=camera), 0, 1) * 255).astype(np.uint8)
     actor_states = {}
