@@ -1,0 +1,16 @@
+{
+  "name": "original_main_character",
+  "body_color": "accent1",
+  "secondary_color": "highlight",
+  "skin_color": "skin",
+  "hair_color": "accent3",
+  "eye_color": "ink",
+  "head_scale": 1.0,
+  "body_width": 0.78,
+  "body_height": 0.88,
+  "ear_style": "round",
+  "hair_style": "tuft",
+  "body_shape": "soft",
+  "accessory": "scarf",
+  "expression": "happy"
+}
