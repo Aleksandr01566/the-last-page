@@ -21,3 +21,30 @@ See docs/CARTOON_3D.md for architecture, animation APIs, current limitations and
 ## Additional 2D + 2.5D cartoon style
 
 A separate hand-drawn 2D character style with painted background planes, camera parallax and five colour palettes is being developed alongside the 3D backend. See [docs/2D_25D_STYLE.md](docs/2D_25D_STYLE.md). The original Anime shots are preserved.
+
+
+## Render a complete 2D cartoon short
+
+A JSON-driven multi-character short-film renderer is available in
+`tools/render_cartoon2d.py`. It supports actor designs, frame-keyed body and
+face performances, animated screen placement, blink timing, authored dialogue
+visemes, 2.5D painted background planes and props passed between characters.
+
+See [the pipeline guide](docs/CARTOON_2D_PIPELINE.md) and the runnable
+[two-character sample project](examples/cartoon_short.json).
+
+Start with a still preview:
+
+```powershell
+python tools/render_cartoon2d.py --project examples/cartoon_short.json --still 48 --out dist/preview.png
+```
+
+Then render a draft MP4 (FFmpeg must be installed and on PATH):
+
+```powershell
+python tools/render_cartoon2d.py --project examples/cartoon_short.json --out dist/cartoon-short.mp4 --quality draft
+```
+
+The pipeline is experimental and CPU-based. The sample is a technical
+demonstration, not a finished production film or a guarantee of studio-quality
+artwork.
