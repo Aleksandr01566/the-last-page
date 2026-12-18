@@ -34,6 +34,7 @@ pipeline demonstration, not finished broadcast-quality character art.
 
 - `width`, `height`, `fps`, `frames`, `palette`: render settings.
 - `camera_keyframes`: optional frame-indexed 3D `eye`/`target` and focal length. Position and focal length interpolate smoothly, producing 2.5D parallax camera moves.
+- `background_layers`: optional local PNG/JPEG RGB or RGBA plates with `image`, `depth`, and optional world dimensions, `bottom`, `fog` and `name`. Paths are relative to the project JSON file. If omitted, the built-in painted village plates are used.
 - `actors`: unique `id`, character design JSON, normalized `center`, `scale`,
   keyframed performance, optional blink timing and dialogue viseme cues.
 - Actor keyframes support the documented body/face channels. They also accept
@@ -59,3 +60,29 @@ Actors and props are composited by their `z` values (lower values render farther
 Start with draft quality and a short duration before increasing resolution
 or frame count. The renderer is CPU-based and does not currently use the
 Radeon RX 580 for acceleration.
+
+
+## Multiple shots in one film
+
+A playlist JSON concatenates independent scene projects with hard cuts. Each
+shot can have its own cast, background plates, camera move and prop animation.
+All shots in a playlist must share the same width, height and frame rate.
+
+```json
+{
+  "shots": [
+    {"project": "cartoon_short.json"},
+    {"project": "cartoon_short_closeup.json"}
+  ]
+}
+```
+
+Render the complete sequence with the same command:
+
+```powershell
+python tools/render_cartoon2d.py --project examples/cartoon_episode.json --out dist/cartoon-episode.mp4 --quality draft
+```
+
+The included episode example contains a wide shot followed by a closer shot.
+Shot transitions are hard cuts; dissolves and audio mixing are not implemented
+yet.
