@@ -21,7 +21,7 @@ from lp.animation2d import CharacterTrack, AutoBlinkTrack
 from lp.character2d import (character_spec, render_character, character_hand_positions,
                             arm_ik_for_scene_target)
 from lp.dialogue2d import DialogueTrack
-from lp.interaction2d import PropInteractionTrack, evaluate_prop_for_character, evaluate_prop_between_characters
+from lp.interaction2d import PropInteractionTrack
 from lp.parallax import ParallaxStage
 from lp.cam import Camera3D
 from lp.style2d import get_palette
@@ -287,12 +287,13 @@ def render_frame(project, frame_index):
         if prop["giver"] and prop["receiver"]:
             giver = actor_states[prop["giver"]]
             receiver = actor_states[prop["receiver"]]
-            transform = evaluate_prop_between_characters(
-                prop["track"], frame_index, giver["spec"], giver["track"],
-                receiver["spec"], receiver["track"],
-                giver_center=giver["center"], receiver_center=receiver["center"],
-                scale=giver["scale"], receiver_scale=receiver["scale"],
-                frame_size=(project["width"], project["height"]))
+            hand_positions = {
+                "giver_left_hand": giver["hands"]["left_hand"],
+                "giver_right_hand": giver["hands"]["right_hand"],
+                "receiver_left_hand": receiver["hands"]["left_hand"],
+                "receiver_right_hand": receiver["hands"]["right_hand"],
+            }
+            transform = prop["track"].evaluate(frame_index, hand_positions)
         elif prop["giver"]:
             owner = actor_states[prop["giver"]]
             transform = prop["track"].evaluate(frame_index, owner["hands"])
