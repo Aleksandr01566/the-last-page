@@ -14,11 +14,10 @@ class TestDialogueTrack(unittest.TestCase):
             {"start": 0.15, "duration": 0.20, "viseme": "A"},
         ], fps=20)
         self.assertEqual(dialogue.viseme_at_frame(0), "M")
-        self.assertEqual(dialogue.viseme_at_frame(2), "M")
-        self.assertEqual(dialogue.viseme_at_frame(3), "rest")
-        self.assertEqual(dialogue.viseme_at_frame(4), "A")
-        self.assertEqual(dialogue.viseme_at_frame(7), "A")
-        self.assertEqual(dialogue.viseme_at_frame(8), "rest")
+        self.assertEqual(dialogue.viseme_at_frame(2), "rest")
+        self.assertEqual(dialogue.viseme_at_frame(3), "A")
+        self.assertEqual(dialogue.viseme_at_frame(6), "A")
+        self.assertEqual(dialogue.viseme_at_frame(7), "rest")
 
     def test_rejects_invalid_or_overlapping_cues(self):
         with self.assertRaises(ValueError):
