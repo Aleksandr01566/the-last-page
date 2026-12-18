@@ -38,6 +38,24 @@ class Test2DParallax(unittest.TestCase):
             self.assertTrue(output.exists())
             self.assertGreater(output.stat().st_size, 1000)
 
+    def test_painted_plate_keeps_top_and_bottom_orientation(self):
+        # The top half of the source is red and the bottom half is blue.
+        # With a front-facing camera, those colours must remain in that order.
+        camera = Camera3D(eye=(0, -8, 0), target=(0, 8, 0),
+                          focal=100, w=100, h=100)
+        stage = ParallaxStage(camera=camera, width=100, height=100,
+                              background="#000000")
+        plate = np.zeros((40, 40, 4), np.uint8)
+        plate[:20, :, :] = (255, 0, 0, 255)
+        plate[20:, :, :] = (0, 0, 255, 255)
+        stage.add_layer(plate, depth=2, width=16, height=16,
+                        bottom=-8, name="orientation-test")
+        rendered = stage.render()
+        top = rendered[30, 50]
+        bottom = rendered[70, 50]
+        self.assertGreater(float(top[0]), float(top[2]))
+        self.assertGreater(float(bottom[2]), float(bottom[0]))
+
     def test_stage_accepts_multiple_depth_layers(self):
         camera = Camera3D(eye=(0, -8, 3), target=(0, 8, 3), focal=40, w=64, h=36)
         stage = ParallaxStage(camera=camera, width=64, height=36)
