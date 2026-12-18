@@ -194,10 +194,12 @@ def draw_character_cel(spec, palette, expression=None, pose=None, mouth_shape=No
         eye_h = 13 if expression == "surprised" else 10
         _ellipse(cel, (245, 220), (18, eye_h+8), (255, 250, 238), ink, 3)
         _ellipse(cel, (355, 220), (18, eye_h+8), (255, 250, 238), ink, 3)
-        cv2.ellipse(cel, (248, 222), (8, eye_h), 0, 0, 360, (*eye, 255), -1, cv2.LINE_AA)
-        cv2.ellipse(cel, (352, 222), (8, eye_h), 0, 0, 360, (*eye, 255), -1, cv2.LINE_AA)
-        cv2.circle(cel, (245, 215), 4, (255, 255, 255, 255), -1, cv2.LINE_AA)
-        cv2.circle(cel, (349, 215), 4, (255, 255, 255, 255), -1, cv2.LINE_AA)
+        gaze_x = int(np.clip(float(pose.get("gaze_x", 0.0)), -8, 8))
+        gaze_y = int(np.clip(float(pose.get("gaze_y", 0.0)), -6, 6))
+        cv2.ellipse(cel, (248+gaze_x, 222+gaze_y), (8, eye_h), 0, 0, 360, (*eye, 255), -1, cv2.LINE_AA)
+        cv2.ellipse(cel, (352+gaze_x, 222+gaze_y), (8, eye_h), 0, 0, 360, (*eye, 255), -1, cv2.LINE_AA)
+        cv2.circle(cel, (245+gaze_x, 215+gaze_y), 4, (255, 255, 255, 255), -1, cv2.LINE_AA)
+        cv2.circle(cel, (349+gaze_x, 215+gaze_y), 4, (255, 255, 255, 255), -1, cv2.LINE_AA)
 
     if expression == "angry":
         _stroke(cel, [(218, 188), (258, 201)], ink, 7)
@@ -210,6 +212,14 @@ def draw_character_cel(spec, palette, expression=None, pose=None, mouth_shape=No
         _stroke(cel, [(345, 184), (380, 190)], ink, 5)
 
     mouth = mouth_shape or pose.get("mouth", "auto")
+    viseme = pose.get("viseme")
+    viseme_shapes = {"rest": "closed", "M": "closed", "B": "closed", "P": "closed",
+                     "F": "wide", "V": "wide", "L": "open", "A": "wide",
+                     "E": "smile", "I": "smile", "O": "round", "U": "round"}
+    if viseme is not None:
+        if viseme not in viseme_shapes:
+            raise ValueError("viseme must be one of %s" % ", ".join(viseme_shapes))
+        mouth = viseme_shapes[viseme]
     if mouth == "auto":
         mouth = {"surprised": "round", "sad": "frown", "angry": "frown",
                  "sleepy": "closed", "neutral": "closed"}.get(expression, "smile")
