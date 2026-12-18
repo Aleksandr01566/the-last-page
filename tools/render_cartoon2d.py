@@ -105,8 +105,20 @@ def load_project(path):
             raise ValueError("prop shape must be rect or ellipse")
         if len(props[-1]["size"]) != 2 or min(props[-1]["size"]) <= 0:
             raise ValueError("prop size must contain two positive values")
+    camera_keys = data.get("camera_keyframes", [])
+    camera_frames = [int(key["frame"]) for key in camera_keys]
+    if any(frame < 0 for frame in camera_frames) or len(set(camera_frames)) != len(camera_frames):
+        raise ValueError("camera keyframe indices must be unique and non-negative")
+    camera_keys = sorted(camera_keys, key=lambda key: int(key["frame"]))
+    for key in camera_keys:
+        if len(key.get("eye", [])) != 3 or len(key.get("target", [])) != 3:
+            raise ValueError("camera keyframes require 3D eye and target vectors")
+        values = list(key["eye"]) + list(key["target"]) + [key.get("focal", focal)]
+        if not all(math.isfinite(float(value)) for value in values) or float(key.get("focal", focal)) <= 0:
+            raise ValueError("camera keyframe values must be finite and focal must be positive")
     return {"width": width, "height": height, "fps": fps, "frames": frames,
-            "palette": palette, "stage": stage, "actors": actors, "props": props}
+            "palette": palette, "stage": stage, "actors": actors, "props": props,
+            "camera_keyframes": camera_keys}
 
 
 def _draw_prop(frame, prop, transform):
@@ -129,11 +141,36 @@ def _draw_prop(frame, prop, transform):
         cv2.polylines(frame, [points], True, prop["outline"], 3, cv2.LINE_AA)
 
 
+def _camera_at_frame(project, frame_index):
+    keys = project["camera_keyframes"]
+    if not keys:
+        return None
+    if frame_index <= int(keys[0]["frame"]):
+        key = keys[0]
+        return project["stage"].camera_at(key["eye"], key["target"], key.get("focal"))
+    if frame_index >= int(keys[-1]["frame"]):
+        key = keys[-1]
+        return project["stage"].camera_at(key["eye"], key["target"], key.get("focal"))
+    for left, right in zip(keys, keys[1:]):
+        if int(left["frame"]) <= frame_index <= int(right["frame"]):
+            t = (frame_index-int(left["frame"])) / (int(right["frame"])-int(left["frame"]))
+            t = t*t*(3.0-2.0*t)
+            eye = [float(a)+(float(b)-float(a))*t for a,b in zip(left["eye"],right["eye"])]
+            target = [float(a)+(float(b)-float(a))*t for a,b in zip(left["target"],right["target"])]
+            focal_a = float(left.get("focal", project["stage"].camera.f))
+            focal_b = float(right.get("focal", project["stage"].camera.f))
+            focal = focal_a + (focal_b-focal_a)*t
+            return project["stage"].camera_at(eye, target, focal)
+    return None
+
+
 def render_frame(project, frame_index):
     """Render one RGB frame, evaluating all actor and prop tracks at once."""
-    frame = (np.clip(project["stage"].render(), 0, 1) * 255).astype(np.uint8)
+    camera = _camera_at_frame(project, frame_index)
+    frame = (np.clip(project["stage"].render(camera=camera), 0, 1) * 255).astype(np.uint8)
     actor_states = {}
-    for actor in sorted(project["actors"], key=lambda a: a["z"]):
+    drawables = []
+    for actor in project["actors"]:
         channels = actor["track"].evaluate(frame_index)
         center = (float(channels.pop("center_x", actor["center"][0])),
                   float(channels.pop("center_y", actor["center"][1])))
@@ -144,9 +181,6 @@ def render_frame(project, frame_index):
             channels["viseme"] = actor["dialogue"].viseme_at_frame(frame_index)
         if "blink" not in channels:
             channels["blink"] = actor["blink"].evaluate(frame_index)
-        render_character(frame, project["palette"], actor["spec"],
-                         expression=expression, center=center, scale=scale,
-                         pose=channels, mouth_shape=mouth)
         hands = character_hand_positions(
             actor["spec"], pose=channels, center=center, scale=scale,
             frame_size=(project["width"], project["height"]))
@@ -154,8 +188,12 @@ def render_frame(project, frame_index):
             "spec": actor["spec"], "track": actor["track"],
             "center": center, "scale": scale, "hands": hands,
         }
+        drawables.append((actor["z"], "actor", {
+            "spec": actor["spec"], "center": center, "scale": scale,
+            "expression": expression, "mouth": mouth, "pose": channels,
+        }))
 
-    for prop in sorted(project["props"], key=lambda p: p["z"]):
+    for prop in project["props"]:
         if prop["giver"] and prop["receiver"]:
             giver = actor_states[prop["giver"]]
             receiver = actor_states[prop["receiver"]]
@@ -163,13 +201,23 @@ def render_frame(project, frame_index):
                 prop["track"], frame_index, giver["spec"], giver["track"],
                 receiver["spec"], receiver["track"],
                 giver_center=giver["center"], receiver_center=receiver["center"],
-                scale=giver["scale"], frame_size=(project["width"], project["height"]))
+                scale=giver["scale"], receiver_scale=receiver["scale"],
+                frame_size=(project["width"], project["height"]))
         elif prop["giver"]:
             owner = actor_states[prop["giver"]]
             transform = prop["track"].evaluate(frame_index, owner["hands"])
         else:
             transform = prop["track"].evaluate(frame_index)
-        _draw_prop(frame, prop, transform)
+        drawables.append((prop["z"], "prop", (prop, transform)))
+
+    for _, kind, payload in sorted(drawables, key=lambda item: item[0]):
+        if kind == "actor":
+            render_character(frame, project["palette"], payload["spec"],
+                             expression=payload["expression"],
+                             center=payload["center"], scale=payload["scale"],
+                             pose=payload["pose"], mouth_shape=payload["mouth"])
+        else:
+            _draw_prop(frame, payload[0], payload[1])
     return frame
 
 
