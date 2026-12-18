@@ -1,6 +1,6 @@
 import unittest
 
-from tools.render_cartoon2d import load_project, render_frame
+from tools.render_cartoon2d import load_project, render_frame, _camera_at_frame
 
 
 class Cartoon2DPipelineTests(unittest.TestCase):
@@ -12,6 +12,16 @@ class Cartoon2DPipelineTests(unittest.TestCase):
         self.assertGreater(int(frame.max()), 0)
         self.assertEqual(len(project["actors"]), 2)
         self.assertEqual(len(project["props"]), 1)
+
+
+    def test_camera_keyframes_interpolate_scene_camera(self):
+        project = load_project("examples/cartoon_short.json")
+        start = _camera_at_frame(project, 0)
+        middle = _camera_at_frame(project, 72)
+        end = _camera_at_frame(project, 143)
+        self.assertNotEqual(float(start.eye[0]), float(end.eye[0]))
+        self.assertGreater(float(middle.f), float(start.f))
+        self.assertLess(float(middle.f), float(end.f))
 
     def test_invalid_frame_dimensions_are_rejected(self):
         import json
