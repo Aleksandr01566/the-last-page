@@ -17,6 +17,7 @@ DEFAULT_CHARACTER = {
     "hair_color": "accent3",
     "eye_color": "ink",
     "head_scale": 1.0,
+    "head_shape": "round",
     "body_width": 0.78,
     "body_height": 0.88,
     "ear_style": "round",
@@ -141,7 +142,22 @@ def draw_character_cel(spec, palette, expression=None, pose=None, mouth_shape=No
     bh = float(np.clip(s.get("body_height", .88), .55, 1.2))
     half = int(150 * bw)
     top, bottom = int(380 - 45 * (bh-0.88)), int(565 + 35 * (bh-0.88))
-    _ellipse(cel, (300, (top+bottom)//2), (half, (bottom-top)//2), body, ink, 8)
+    body_shape = s.get("body_shape", "soft")
+    body_center = (300, (top+bottom)//2)
+    body_axes = (half, (bottom-top)//2)
+    if body_shape == "soft":
+        _ellipse(cel, body_center, body_axes, body, ink, 8)
+    elif body_shape == "round":
+        radius = min(body_axes)
+        _ellipse(cel, body_center, (radius, radius), body, ink, 8)
+    elif body_shape == "tall":
+        _ellipse(cel, body_center, (int(half*.78), int(body_axes[1]*1.08)), body, ink, 8)
+    elif body_shape == "square":
+        p0, p1 = (300-half, top), (300+half, bottom)
+        cv2.rectangle(cel, p0, p1, (*body, 255), -1, cv2.LINE_AA)
+        cv2.rectangle(cel, p0, p1, (*ink, 255), 8, cv2.LINE_AA)
+    else:
+        raise ValueError("body_shape must be soft, round, tall or square")
     left_arm = _articulated_chain([(300-half+8, 415), (220, 455), (132, 505)],
                                    (300-half+8, 415), pose.get("left_arm", 0.0),
                                    pose.get("left_elbow", 0.0))
@@ -170,8 +186,20 @@ def draw_character_cel(spec, palette, expression=None, pose=None, mouth_shape=No
     # Neck and head scale.
     _ellipse(cel, (300, 330), (48, 45), skin, ink, 5)
     hs = float(np.clip(s.get("head_scale", 1.0), .72, 1.35))
-    head_axes = (int(150*hs), int(145*hs))
-    _ellipse(cel, (300, 225), head_axes, skin, ink, 8)
+    head_shape = s.get("head_shape", "round")
+    if head_shape == "round":
+        _ellipse(cel, (300, 225), (int(150*hs), int(145*hs)), skin, ink, 8)
+    elif head_shape == "oval":
+        _ellipse(cel, (300, 225), (int(132*hs), int(166*hs)), skin, ink, 8)
+    elif head_shape == "square":
+        half_head = int(138*hs)
+        top_head, bottom_head = int(225-135*hs), int(225+135*hs)
+        cv2.rectangle(cel, (300-half_head, top_head), (300+half_head, bottom_head),
+                      (*skin, 255), -1, cv2.LINE_AA)
+        cv2.rectangle(cel, (300-half_head, top_head), (300+half_head, bottom_head),
+                      (*ink, 255), 8, cv2.LINE_AA)
+    else:
+        raise ValueError("head_shape must be round, oval or square")
 
     hair_style = s.get("hair_style", "tuft")
     if hair_style == "tuft":
