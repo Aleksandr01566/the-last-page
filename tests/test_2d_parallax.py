@@ -1,9 +1,12 @@
 import unittest
+import tempfile
+from pathlib import Path
 import numpy as np
 
 from lp.style2d import get_palette, palette_names
 from lp.parallax import ParallaxStage, _premultiplied
 from lp.cam import Camera3D
+from examples.render_2d25d_sample import render
 
 
 class Test2DParallax(unittest.TestCase):
@@ -27,6 +30,13 @@ class Test2DParallax(unittest.TestCase):
         rgba = _premultiplied(image)
         self.assertTrue(np.allclose(rgba[..., :3], 0.4))
         self.assertTrue(np.allclose(rgba[..., 3], 0.5))
+
+    def test_sample_frame_renders_to_png(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp) / "sample.png"
+            render(output, width=320, height=180, palette_name="pastel")
+            self.assertTrue(output.exists())
+            self.assertGreater(output.stat().st_size, 1000)
 
     def test_stage_accepts_multiple_depth_layers(self):
         camera = Camera3D(eye=(0, -8, 3), target=(0, 8, 3), focal=40, w=64, h=36)
