@@ -22,7 +22,7 @@ def render(scene,frame=0,outline=False,supersample=1):
     ld=np.asarray(scene.light.direction,np.float32); ld/=np.linalg.norm(ld)+1e-8
     for obj in scene.objects:
         p,r,s=obj.transform_at(frame); rot=_rotation(r)
-        verts=(obj.mesh.vertices*s)@rot.T+p
+        verts=(obj.vertices_at(frame)*s)@rot.T+p
         vc=(verts-pos)@view.T; z=-vc[:,2]; valid=(z>cam.near)&(z<cam.far)
         if not np.any(valid): continue
         sx=(w/2+vc[:,0]*focal/np.maximum(z,1e-6)).astype(np.int32)
