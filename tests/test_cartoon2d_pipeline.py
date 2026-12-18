@@ -104,6 +104,30 @@ class Cartoon2DPipelineTests(unittest.TestCase):
             frame = render_frame(project, 1)
             self.assertEqual(frame.shape, (180, 320, 3))
 
+    def test_world_anchored_actor_moves_with_camera_projection(self):
+        import json
+        import tempfile
+        from pathlib import Path
+        import numpy as np
+        data = {
+            "width": 320, "height": 180, "fps": 24, "frames": 2,
+            "camera_keyframes": [
+                {"frame": 0, "eye": [0, -8, 3], "target": [0, 8, 3], "focal": 180},
+                {"frame": 1, "eye": [2, -8, 3], "target": [2, 8, 3], "focal": 180}
+            ],
+            "actors": [{
+                "id": "world_actor", "world_position": [0, 4, 0],
+                "world_height": 4.5, "keyframes": [{"frame": 0}, {"frame": 1}]
+            }]
+        }
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "world.json"
+            path.write_text(json.dumps(data), encoding="utf-8")
+            project = load_project(path)
+            first = render_frame(project, 0)
+            second = render_frame(project, 1)
+            self.assertGreater(int(np.abs(first.astype(int)-second.astype(int)).sum()), 1000)
+
     def test_invalid_frame_dimensions_are_rejected(self):
         import json
         import tempfile
