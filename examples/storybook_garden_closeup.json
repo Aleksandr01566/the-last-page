@@ -2,7 +2,7 @@
   "width": 960,
   "height": 540,
   "fps": 24,
-  "frames": 120,
+  "frames": 72,
   "palette": "warm",
   "camera_keyframes": [
     {
@@ -20,7 +20,7 @@
       "focal": 640
     },
     {
-      "frame": 119,
+      "frame": 71,
       "eye": [
         0.45,
         -6.2,
@@ -98,7 +98,7 @@
           "gaze_y": 0
         },
         {
-          "frame": 119,
+          "frame": 71,
           "expression": "happy",
           "mouth": "smile",
           "right_arm": 0,
@@ -169,7 +169,7 @@
           "gaze_y": 0
         },
         {
-          "frame": 119,
+          "frame": 71,
           "expression": "happy",
           "mouth": "smile",
           "left_arm": 0,
@@ -245,7 +245,7 @@
           "gaze_y": -1
         },
         {
-          "frame": 119,
+          "frame": 71,
           "expression": "happy",
           "mouth": "smile",
           "left_arm": 0,
