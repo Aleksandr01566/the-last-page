@@ -1,0 +1,472 @@
+{
+  "width": 960,
+  "height": 540,
+  "fps": 24,
+  "frames": 360,
+  "palette": "pastel",
+  "background": "#f7d8c6",
+  "background_layers": [
+    {
+      "image": "../dist/anime-nature/sky.png",
+      "depth": 16,
+      "world_width": 0,
+      "world_height": 0,
+      "bottom": 0,
+      "name": "dawn-sky"
+    },
+    {
+      "image": "../dist/anime-nature/mountains.png",
+      "depth": 10,
+      "name": "mountains"
+    },
+    {
+      "image": "../dist/anime-nature/forest.png",
+      "depth": 6,
+      "name": "blossom-forest"
+    },
+    {
+      "image": "../dist/anime-nature/foreground.png",
+      "depth": 3,
+      "name": "stream-and-flowers"
+    }
+  ],
+  "camera_keyframes": [
+    {
+      "frame": 0,
+      "eye": [
+        -0.2,
+        -8,
+        3
+      ],
+      "target": [
+        0,
+        8,
+        3
+      ],
+      "focal": 550
+    },
+    {
+      "frame": 120,
+      "eye": [
+        0.15,
+        -7.8,
+        3.05
+      ],
+      "target": [
+        0.3,
+        8,
+        3
+      ],
+      "focal": 565
+    },
+    {
+      "frame": 240,
+      "eye": [
+        0.55,
+        -7.6,
+        3.1
+      ],
+      "target": [
+        0.7,
+        8,
+        3
+      ],
+      "focal": 580
+    },
+    {
+      "frame": 359,
+      "eye": [
+        0.8,
+        -7.8,
+        3.05
+      ],
+      "target": [
+        0.8,
+        8,
+        3
+      ],
+      "focal": 570
+    }
+  ],
+  "actors": [
+    {
+      "id": "hana",
+      "center": [
+        0.73,
+        0.65
+      ],
+      "scale": 0.62,
+      "z": 3,
+      "character": {
+        "name": "Hana",
+        "body_color": "#d58e83",
+        "secondary_color": "#f2d6a5",
+        "skin_color": "#f3c49f",
+        "hair_color": "#594d67",
+        "eye_color": "#51485d",
+        "ear_style": "round",
+        "hair_style": "bob",
+        "body_shape": "tall",
+        "accessory": "scarf",
+        "accessory_color": "#f2b5a8",
+        "head_shape": "oval",
+        "headwear": "none",
+        "face_accessory": "none"
+      },
+      "auto_blink": {
+        "interval_seconds": 3,
+        "phase_seconds": 0.4
+      },
+      "keyframes": [
+        {
+          "frame": 0,
+          "expression": "curious",
+          "mouth": "closed",
+          "gaze_x": -7,
+          "right_arm": -18,
+          "right_elbow": 12,
+          "right_hand": "open",
+          "left_arm": 5,
+          "left_elbow": 0,
+          "bob": 0,
+          "head_rotation": -5
+        },
+        {
+          "frame": 60,
+          "expression": "surprised",
+          "mouth": "round",
+          "gaze_x": -8,
+          "right_arm": -52,
+          "right_elbow": 25,
+          "right_hand": "open",
+          "left_arm": 8,
+          "bob": -3,
+          "head_rotation": -8
+        },
+        {
+          "frame": 110,
+          "expression": "happy",
+          "mouth": "smile",
+          "gaze_x": -6,
+          "right_arm": -40,
+          "right_elbow": 18,
+          "right_hand": "open",
+          "left_arm": 0,
+          "bob": 2,
+          "head_rotation": 2
+        },
+        {
+          "frame": 180,
+          "expression": "happy",
+          "mouth": "smile",
+          "gaze_x": -3,
+          "right_arm": -20,
+          "right_elbow": 8,
+          "right_hand": "open",
+          "left_arm": -8,
+          "bob": -1,
+          "head_rotation": 4
+        },
+        {
+          "frame": 250,
+          "expression": "happy",
+          "mouth": "smile",
+          "gaze_x": -2,
+          "right_arm": -35,
+          "right_elbow": 15,
+          "right_hand": "open",
+          "left_arm": 0,
+          "bob": 1
+        },
+        {
+          "frame": 359,
+          "expression": "happy",
+          "mouth": "smile",
+          "gaze_x": 0,
+          "right_arm": -12,
+          "right_elbow": 4,
+          "right_hand": "open",
+          "left_arm": 0,
+          "bob": 0
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "id": "bird-body",
+      "shape": "ellipse",
+      "size": [
+        48,
+        25
+      ],
+      "fill": "#4f7892",
+      "outline": "#51485d",
+      "z": 5,
+      "keyframes": [
+        {
+          "frame": 0,
+          "x": 95,
+          "y": 270,
+          "rotation": -10
+        },
+        {
+          "frame": 60,
+          "x": 250,
+          "y": 210,
+          "rotation": 8
+        },
+        {
+          "frame": 120,
+          "x": 420,
+          "y": 245,
+          "rotation": -6
+        },
+        {
+          "frame": 180,
+          "x": 600,
+          "y": 175,
+          "rotation": 12
+        },
+        {
+          "frame": 240,
+          "x": 760,
+          "y": 205,
+          "rotation": -8
+        },
+        {
+          "frame": 300,
+          "x": 900,
+          "y": 140,
+          "rotation": 8
+        },
+        {
+          "frame": 359,
+          "x": 1020,
+          "y": 190,
+          "rotation": 0
+        }
+      ]
+    },
+    {
+      "id": "bird-head",
+      "shape": "ellipse",
+      "size": [
+        24,
+        24
+      ],
+      "fill": "#5f91a7",
+      "outline": "#51485d",
+      "z": 6,
+      "keyframes": [
+        {
+          "frame": 0,
+          "x": 120,
+          "y": 261,
+          "rotation": -10
+        },
+        {
+          "frame": 60,
+          "x": 275,
+          "y": 201,
+          "rotation": 8
+        },
+        {
+          "frame": 120,
+          "x": 445,
+          "y": 236,
+          "rotation": -6
+        },
+        {
+          "frame": 180,
+          "x": 625,
+          "y": 166,
+          "rotation": 12
+        },
+        {
+          "frame": 240,
+          "x": 785,
+          "y": 196,
+          "rotation": -8
+        },
+        {
+          "frame": 300,
+          "x": 925,
+          "y": 131,
+          "rotation": 8
+        },
+        {
+          "frame": 359,
+          "x": 1045,
+          "y": 181,
+          "rotation": 0
+        }
+      ]
+    },
+    {
+      "id": "bird-wing",
+      "shape": "ellipse",
+      "size": [
+        28,
+        12
+      ],
+      "fill": "#e9b879",
+      "outline": "#51485d",
+      "z": 7,
+      "keyframes": [
+        {
+          "frame": 0,
+          "x": 92,
+          "y": 262,
+          "rotation": -28
+        },
+        {
+          "frame": 60,
+          "x": 247,
+          "y": 215,
+          "rotation": -10
+        },
+        {
+          "frame": 120,
+          "x": 417,
+          "y": 237,
+          "rotation": -24
+        },
+        {
+          "frame": 180,
+          "x": 597,
+          "y": 180,
+          "rotation": -6
+        },
+        {
+          "frame": 240,
+          "x": 757,
+          "y": 197,
+          "rotation": -26
+        },
+        {
+          "frame": 300,
+          "x": 897,
+          "y": 145,
+          "rotation": -10
+        },
+        {
+          "frame": 359,
+          "x": 1017,
+          "y": 182,
+          "rotation": -18
+        }
+      ]
+    },
+    {
+      "id": "bird-beak",
+      "shape": "rect",
+      "size": [
+        12,
+        8
+      ],
+      "fill": "#e6a45e",
+      "outline": "#51485d",
+      "z": 8,
+      "keyframes": [
+        {
+          "frame": 0,
+          "x": 136,
+          "y": 262,
+          "rotation": -10
+        },
+        {
+          "frame": 60,
+          "x": 291,
+          "y": 202,
+          "rotation": 8
+        },
+        {
+          "frame": 120,
+          "x": 461,
+          "y": 237,
+          "rotation": -6
+        },
+        {
+          "frame": 180,
+          "x": 641,
+          "y": 167,
+          "rotation": 12
+        },
+        {
+          "frame": 240,
+          "x": 801,
+          "y": 197,
+          "rotation": -8
+        },
+        {
+          "frame": 300,
+          "x": 941,
+          "y": 132,
+          "rotation": 8
+        },
+        {
+          "frame": 359,
+          "x": 1061,
+          "y": 182,
+          "rotation": 0
+        }
+      ]
+    },
+    {
+      "id": "bird-tail",
+      "shape": "rect",
+      "size": [
+        18,
+        7
+      ],
+      "fill": "#42647e",
+      "outline": "#51485d",
+      "z": 4,
+      "keyframes": [
+        {
+          "frame": 0,
+          "x": 65,
+          "y": 271,
+          "rotation": -22
+        },
+        {
+          "frame": 60,
+          "x": 220,
+          "y": 211,
+          "rotation": -4
+        },
+        {
+          "frame": 120,
+          "x": 390,
+          "y": 246,
+          "rotation": -18
+        },
+        {
+          "frame": 180,
+          "x": 570,
+          "y": 176,
+          "rotation": 0
+        },
+        {
+          "frame": 240,
+          "x": 730,
+          "y": 206,
+          "rotation": -20
+        },
+        {
+          "frame": 300,
+          "x": 870,
+          "y": 141,
+          "rotation": -4
+        },
+        {
+          "frame": 359,
+          "x": 990,
+          "y": 191,
+          "rotation": -12
+        }
+      ]
+    }
+  ]
+}\n
