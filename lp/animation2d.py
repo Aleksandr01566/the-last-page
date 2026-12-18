@@ -51,11 +51,18 @@ class CharacterTrack:
 
 
 def render_character_at_frame(frame, palette, spec, track, frame_index,
-                              center=(0.5, 0.58), scale=0.72):
-    """Evaluate a CharacterTrack and draw its pose into an RGB frame."""
+                              center=(0.5, 0.58), scale=0.72, dialogue=None):
+    """Evaluate a pose track and optional timed dialogue, then draw the frame.
+
+    When dialogue is supplied its active viseme takes precedence over the
+    pose track's viseme channel. Dialogue timing is sampled in seconds using
+    the DialogueTrack's own fps value.
+    """
     from .character2d import render_character
     channels = track.evaluate(frame_index)
     expression = channels.pop("expression", None)
     mouth = channels.pop("mouth", None)
+    if dialogue is not None:
+        channels["viseme"] = dialogue.viseme_at_frame(frame_index)
     return render_character(frame, palette, spec, expression, center, scale,
                             pose=channels, mouth_shape=mouth)
