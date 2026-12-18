@@ -12,11 +12,27 @@ class CharacterTrack:
         if not keyframes:
             raise ValueError("at least one keyframe is required")
         self.fps = float(fps)
-        if self.fps <= 0:
-            raise ValueError("fps must be positive")
-        raw_keys = sorted(
-            [{"frame": int(k["frame"]), **deepcopy(k)} for k in keyframes],
-            key=lambda item: item["frame"])
+        if not math.isfinite(self.fps) or self.fps <= 0:
+            raise ValueError("fps must be a positive finite number")
+        if not keyframes:
+            raise ValueError("at least one keyframe is required")
+        raw_keys = []
+        for source in keyframes:
+            if not isinstance(source, dict) or "frame" not in source:
+                raise ValueError("each keyframe must be an object with a frame")
+            raw_frame = source["frame"]
+            if (isinstance(raw_frame, bool) or
+                    not isinstance(raw_frame, (int, float)) or
+                    not math.isfinite(float(raw_frame)) or int(raw_frame) != raw_frame):
+                raise ValueError("keyframe indices must be finite integers")
+            key = deepcopy(source)
+            key["frame"] = int(raw_frame)
+            for channel, value in key.items():
+                if channel != "frame" and isinstance(value, (int, float)) and not isinstance(value, bool):
+                    if not math.isfinite(float(value)):
+                        raise ValueError("numeric channel %s must be finite" % channel)
+            raw_keys.append(key)
+        raw_keys.sort(key=lambda item: item["frame"])
         frames = [k["frame"] for k in raw_keys]
         if frames[0] < 0 or len(set(frames)) != len(frames):
             raise ValueError("keyframe indices must be unique and non-negative")
@@ -36,7 +52,10 @@ class CharacterTrack:
             self.keyframes.append({"frame": key["frame"], **deepcopy(current)})
 
     def evaluate(self, frame):
-        frame = max(0.0, float(frame))
+        frame = float(frame)
+        if not math.isfinite(frame):
+            raise ValueError("frame must be finite")
+        frame = max(0.0, frame)
         if frame <= self.keyframes[0]["frame"]:
             return self._channels(self.keyframes[0])
         if frame >= self.keyframes[-1]["frame"]:
@@ -84,7 +103,10 @@ class AutoBlinkTrack:
 
     def evaluate(self, frame):
         """Return True while the character's eyes should be closed."""
-        seconds = max(0.0, float(frame)) / self.fps + self.phase
+        frame = float(frame)
+        if not math.isfinite(frame):
+            raise ValueError("frame must be finite")
+        seconds = max(0.0, frame) / self.fps + self.phase
         position = seconds % self.interval
         return position < self.duration
 
@@ -100,6 +122,8 @@ def gaze_towards(origin, target, max_x=8, max_y=6):
         raise ValueError("gaze limits must be finite and non-negative")
     ox, oy = float(origin[0]), float(origin[1])
     tx, ty = float(target[0]), float(target[1])
+    if not all(math.isfinite(v) for v in (ox, oy, tx, ty)):
+        raise ValueError("gaze origin and target must be finite")
     dx, dy = tx - ox, ty - oy
     length = max((dx * dx + dy * dy) ** 0.5, 1.0)
     return {
