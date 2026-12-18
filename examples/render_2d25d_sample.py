@@ -20,6 +20,8 @@ from lp.parallax import ParallaxStage
 from lp.style2d import get_palette
 from lp.character2d import character_spec, render_character
 from lp.animation2d import CharacterTrack, render_character_at_frame
+from lp.paint import Canvas
+from lp import plants
 
 
 def rgba_canvas(h, w):
@@ -30,7 +32,7 @@ def polygon(img, points, color):
     cv2.fillPoly(img, [np.asarray(points, np.int32)], color, cv2.LINE_AA)
 
 
-def make_plates(w, h, palette):
+def make_plates(w, h, palette, painterly=False):
     # Distant sky is an opaque painted plate.
     sky = np.zeros((h, w, 3), np.uint8)
     top = np.array([126, 202, 235], np.float32)
@@ -76,6 +78,36 @@ def make_plates(w, h, palette):
             cv2.circle(trees, (x+dx, y+dy), rr, (71, 139, 92, 255), -1, cv2.LINE_AA)
             cv2.circle(trees, (x+dx-rr//3, y+dy-rr//3), max(4, rr//4),
                        (126, 177, 112, 255), -1, cv2.LINE_AA)
+
+    if painterly:
+        # Reuse the original hand-painted foliage system as a true scene layer:
+        # bristle-built pine masses, bark strokes and individually painted grass.
+        painted = Canvas(h, w, img=trees.astype(np.float32) / 255.0, layer=True)
+        painted.a[:] = 1.0
+        foliage = ("#315b43", "#477b50", "#66975b", "#91ad68", "#c1c17d")
+        bark = ("#60483b", "#806047", "#a47b55", "#c39a68")
+        for idx, (x, y, height) in enumerate(((34, 385, 1.0), (515, 385, .82),
+                                               (910, 395, 1.12))):
+            plants.pine(
+                painted,
+                trunk=[(x, y, 19*height), (x-4, y-62*height, 13*height),
+                       (x+2, y-132*height, 7*height),
+                       (x+5, y-190*height, 2*height)],
+                pads=[(x-18, y-82*height, 72*height, 34*height, .30),
+                      (x+22, y-124*height, 65*height, 32*height, .48),
+                      (x-8, y-166*height, 52*height, 29*height, .70),
+                      (x+4, y-200*height, 35*height, 23*height, .88)],
+                pal=foliage, bark=bark, seed=730+idx*19, needle=7.0*height,
+                flag=.16, rim=.8, roots=False)
+        grass = ("#477347", "#65934f", "#87a85b", "#b3b96c")
+        rng = np.random.default_rng(77)
+        for i in range(52):
+            x = int(rng.integers(0, w))
+            y = int(rng.integers(int(h*.84), h))
+            plants.tuft(painted, x, y, int(rng.integers(5, 10)),
+                        float(rng.uniform(12, 27)), seed=900+i,
+                        spread=16, pal=grass, v=.55, lean=.18)
+        trees = np.clip(painted.layer() * 255.0, 0, 255).astype(np.uint8)
 
     return sky, hills, town, trees
 
