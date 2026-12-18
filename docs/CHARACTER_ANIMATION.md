@@ -180,3 +180,15 @@ same frame. This is a deterministic attachment switch, not a physical handover
 solver: collision avoidance, finger closure, contact detection and inverse
 kinematics are not automatic. Author arm/hand poses so the hands meet around
 the handoff frame; the caller renders the prop at the returned transform.
+
+
+## Two-bone arm inverse kinematics
+
+The character builder exposes `arm_ik_for_scene_target` for reaching a
+scene-space point with a two-segment arm. In a project JSON actor keyframe,
+provide both `left_hand_target_x` and `left_hand_target_y` (or the right-hand
+equivalents). The renderer solves shoulder/elbow angles before drawing that
+frame. Optional `left_arm_bend`/`right_arm_bend` selects the elbow bend side.
+Targets outside the arm's reach are clamped to the nearest reachable point.
+This is planar 2D IK; it does not solve body collision, depth, or 3D elbow
+occlusion.
