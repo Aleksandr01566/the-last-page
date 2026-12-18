@@ -107,3 +107,17 @@ python tools/render_cartoon2d.py --project examples/cartoon_episode.json --out d
 The included episode example contains a wide shot followed by a closer shot.
 Shot transitions are hard cuts; dissolves and audio mixing are not implemented
 yet.
+
+## Original storybook garden demo
+
+A separate three-character scene demonstrates the new non-anime design profile:
+pear-shaped head silhouettes, compact eyes, a readable nose, warm character
+palettes, a hand-to-hand prop exchange, a third observer character and a slow
+2.5D camera move. A second file provides a closer shot, and the episode playlist
+joins both shots:
+
+```powershell
+python tools/render_cartoon2d.py --project examples/storybook_garden_episode.json --out dist/storybook-garden.mp4 --quality draft
+python tools/render_cartoon2d.py --project examples/storybook_garden.json --still 72 --out dist/storybook-garden-preview.png
+```
+
