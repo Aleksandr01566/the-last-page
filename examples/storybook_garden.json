@@ -2,7 +2,7 @@
   "width": 960,
   "height": 540,
   "fps": 24,
-  "frames": 192,
+  "frames": 144,
   "palette": "warm",
   "camera_keyframes": [
     {
@@ -275,7 +275,7 @@
           "gaze_y": -1
         },
         {
-          "frame": 191,
+          "frame": 143,
           "expression": "happy",
           "mouth": "smile",
           "left_arm": 0,
