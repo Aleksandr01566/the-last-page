@@ -147,3 +147,36 @@ is a two-item tuple: image width followed by image height, in pixels. The
 helper returns the prop transform; the scene code remains responsible for
 drawing the prop. Hand centers are approximate attachment points on the
 cut-out hands, not finger contact or a physics-based grasp.
+
+
+## Two-character prop handoff
+
+For a hand-to-hand transfer, give each actor its own CharacterTrack and place
+both actors in the same scene frame. The prop track can attach first to the
+giver and then to the receiver:
+
+```python
+from lp.interaction2d import PropInteractionTrack, evaluate_prop_between_characters
+
+handoff = PropInteractionTrack([
+    {"frame": 0, "x": 0, "y": 0,
+     "attachment": "giver_right_hand", "offset": [8, -4]},
+    {"frame": 18, "x": 0, "y": 0,
+     "attachment": "receiver_left_hand", "offset": [8, -4]},
+])
+
+prop_pose = evaluate_prop_between_characters(
+    handoff, frame=12,
+    giver_spec=giver_spec, giver_track=giver_track,
+    receiver_spec=receiver_spec, receiver_track=receiver_track,
+    giver_center=(0.36, 0.58), receiver_center=(0.66, 0.58),
+    frame_size=(640, 360))
+```
+
+Supported attachments are `giver_left_hand`, `giver_right_hand`,
+`receiver_left_hand` and `receiver_right_hand`. Ownership switches at the
+midpoint between prop keys. Both character performances are sampled at the
+same frame. This is a deterministic attachment switch, not a physical handover
+solver: collision avoidance, finger closure, contact detection and inverse
+kinematics are not automatic. Author arm/hand poses so the hands meet around
+the handoff frame; the caller renders the prop at the returned transform.
