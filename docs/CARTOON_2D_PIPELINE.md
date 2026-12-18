@@ -30,9 +30,21 @@ The sample project is a 6-second, 960x540, 24 fps scene with two original
 procedural characters and a hand-to-hand parcel transfer. It is a technical
 pipeline demonstration, not finished broadcast-quality character art.
 
+## Painted cartoon art direction
+
+The renderer defaults to `art_style: "storybook"`. This is a distinct, non-anime
+storybook-cartoon finish: the original gouache brush rasterizer lays broad and
+fine bristle strokes over the fully composited frame, followed by pigment
+mottle and subtle cold-press paper tooth. Because it is applied after actors,
+props and parallax plates are composited, the entire image shares one painted
+surface. Set `paint_quality` to `draft`, `medium` or `high` to trade render time
+for brush detail. Set `art_style` to `clean` to disable the finish. The style
+changes the rendering medium, not character design: character proportions,
+rigs, poses and palettes remain independently art-directable.
+
 ## Project format
 
-- `width`, `height`, `fps`, `frames`, `palette`: render settings.
+- `width`, `height`, `fps`, `frames`, `palette`: render settings.\n- `art_style`: `storybook` (default), or `clean`. `paint_quality`: `draft`, `medium` (default), or `high`.
 - `camera_keyframes`: optional frame-indexed 3D `eye`/`target` and focal length. Position and focal length interpolate smoothly, producing 2.5D parallax camera moves.
 - `background_layers`: optional local PNG/JPEG RGB or RGBA plates with `image`, `depth`, and optional world dimensions, `bottom`, `fog` and `name`. Paths are relative to the project JSON file. The top image row remains the top of the projected plate. If omitted, the built-in painted village plates are used.
 - `actors`: unique `id`, character design JSON, keyframed performance,
