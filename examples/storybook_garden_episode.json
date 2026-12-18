@@ -1,0 +1,12 @@
+{
+  "shots": [
+    {
+      "project": "storybook_garden.json"
+    },
+    {
+      "project": "storybook_garden_closeup.json"
+    }
+  ],
+  "art_style": "storybook",
+  "paint_quality": "draft"
+}
