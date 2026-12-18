@@ -63,6 +63,23 @@ class Cartoon2DPipelineTests(unittest.TestCase):
             self.assertEqual(len(project["stage"].layers), 1)
             self.assertEqual(render_frame(project, 0).shape, (180, 320, 3))
 
+
+    def test_optional_audio_track_is_resolved_and_validated(self):
+        import json
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "music.wav").write_bytes(b"placeholder")
+            data = {"width": 320, "height": 180, "fps": 24, "frames": 24,
+                    "audio": {"file": "music.wav", "volume": 0.65,
+                              "start_seconds": 1.25}}
+            (root / "scene.json").write_text(json.dumps(data), encoding="utf-8")
+            project = load_project(root / "scene.json")
+            self.assertEqual(project["audio"]["volume"], 0.65)
+            self.assertEqual(project["audio"]["start_seconds"], 1.25)
+            self.assertEqual(project["audio"]["file"], str((root / "music.wav").resolve()))
+
     def test_invalid_frame_dimensions_are_rejected(self):
         import json
         import tempfile
