@@ -41,6 +41,12 @@ def _color(value, palette, fallback):
         return tuple(int(np.clip(v, 0, 255)) for v in value[:3])
     if isinstance(value, str) and value.startswith("#") and len(value) == 7:
         return tuple(int(value[i:i+2], 16) for i in (1, 3, 5))
+    if isinstance(value, str) and value.startswith("accent"):
+        try:
+            found = palette.accents[int(value[6:])-1]
+            return tuple(int(found[i:i+2], 16) for i in (1, 3, 5))
+        except (ValueError, IndexError):
+            return fallback
     if isinstance(value, str) and hasattr(palette, value):
         found = getattr(palette, value)
         if isinstance(found, str) and found.startswith("#"):
