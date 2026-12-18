@@ -98,7 +98,7 @@
           "gaze_y": 0
         },
         {
-          "frame": 143,
+          "frame": 119,
           "expression": "happy",
           "mouth": "smile",
           "right_arm": 0,
@@ -169,7 +169,7 @@
           "gaze_y": 0
         },
         {
-          "frame": 143,
+          "frame": 119,
           "expression": "happy",
           "mouth": "smile",
           "left_arm": 0,
@@ -245,7 +245,7 @@
           "gaze_y": -1
         },
         {
-          "frame": 191,
+          "frame": 119,
           "expression": "happy",
           "mouth": "smile",
           "left_arm": 0,
