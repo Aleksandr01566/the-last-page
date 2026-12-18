@@ -33,6 +33,7 @@ pipeline demonstration, not finished broadcast-quality character art.
 ## Project format
 
 - `width`, `height`, `fps`, `frames`, `palette`: render settings.
+- `camera_keyframes`: optional frame-indexed 3D `eye`/`target` and focal length. Position and focal length interpolate smoothly, producing 2.5D parallax camera moves.
 - `actors`: unique `id`, character design JSON, normalized `center`, `scale`,
   keyframed performance, optional blink timing and dialogue viseme cues.
 - Actor keyframes support the documented body/face channels. They also accept
@@ -54,7 +55,7 @@ mixing, full inverse kinematics, collision solver or 3D facial rig yet.
 - `medium`: balanced default.
 - `high`: slower H.264 encoding, higher quality.
 
-Frames are streamed to FFmpeg, so the complete film is not kept in RAM.
+Actors and props are composited by their `z` values (lower values render farther back). Frames are streamed to FFmpeg, so the complete film is not kept in RAM.
 Start with draft quality and a short duration before increasing resolution
 or frame count. The renderer is CPU-based and does not currently use the
 Radeon RX 580 for acceleration.
