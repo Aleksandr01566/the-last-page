@@ -41,6 +41,20 @@ class TestCharacter2D(unittest.TestCase):
             image = draw_character_cel(spec, palette)
             self.assertFalse(np.array_equal(base, image))
 
+    def test_storybook_design_profile_and_pear_head_render(self):
+        palette = get_palette("warm")
+        storybook = draw_character_cel(character_spec(
+            design_style="storybook", head_shape="pear"), palette)
+        classic = draw_character_cel(character_spec(
+            design_style="classic", head_shape="round"), palette)
+        self.assertEqual(storybook.shape, classic.shape)
+        self.assertFalse(np.array_equal(storybook, classic))
+
+    def test_unknown_design_style_is_rejected(self):
+        with self.assertRaises(ValueError):
+            draw_character_cel(character_spec(design_style="anime"),
+                                get_palette("warm"))
+
     def test_invalid_character_shape_and_accessory_are_rejected(self):
         palette = get_palette("playful")
         for spec in (character_spec(head_shape="triangle"),
