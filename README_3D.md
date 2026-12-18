@@ -1,6 +1,6 @@
 # Optional Cartoon 3D renderer
 
-The original Anime project is preserved. The new experimental backend is isolated in lp3d/.
+The original Anime project is preserved. The experimental 3D backend is isolated in `lp3d/`; its default preview is a generic humanoid cartoon character, not the legacy fox test.
 
 ## Quick preview on Windows
 
@@ -39,11 +39,13 @@ Start with a still preview:
 python tools/render_cartoon2d.py --project examples/cartoon_short.json --still 48 --out dist/preview.png
 ```
 
-Then render a draft MP4 (FFmpeg must be installed and on PATH):
+To render a multi-shot episode with independent scene files and hard cuts:
 
 ```powershell
-python tools/render_cartoon2d.py --project examples/cartoon_short.json --out dist/cartoon-short.mp4 --quality draft
+python tools/render_cartoon2d.py --project examples/cartoon_episode.json --out dist/cartoon-episode.mp4 --quality draft
 ```
+
+For one continuous scene, use `examples/cartoon_short.json` instead. Custom PNG/JPEG background plates can be assigned per scene through `background_layers` in the JSON file.
 
 The pipeline is experimental and CPU-based. The sample is a technical
 demonstration, not a finished production film or a guarantee of studio-quality
