@@ -140,6 +140,15 @@ def load_project(path):
         if not actor_id or actor_id in ids:
             raise ValueError("each actor needs a unique non-empty id")
         ids.add(actor_id)
+        world_position = item.get("world_position")
+        world_height = float(item.get("world_height", 4.0))
+        if not math.isfinite(world_height) or world_height <= 0:
+            raise ValueError("actor world_height must be finite and positive")
+        if world_position is not None:
+            if len(world_position) != 3 or not all(
+                    math.isfinite(float(value)) for value in world_position):
+                raise ValueError("actor world_position must contain three finite values")
+            world_position = tuple(float(value) for value in world_position)
         spec = character_spec(**item.get("character", {}))
         track = CharacterTrack(item.get("keyframes", [{"frame": 0}]),
                                fps=item.get("fps", fps))
@@ -156,8 +165,8 @@ def load_project(path):
             "id": actor_id, "spec": spec, "track": track,
             "center": tuple(item.get("center", [0.5, 0.60])),
             "scale": float(item.get("scale", 0.58)),
-            "world_position": item.get("world_position"),
-            "world_height": float(item.get("world_height", 4.0)),
+            "world_position": world_position,
+            "world_height": world_height,
             "blink": blink, "dialogue": dialogue,
             "z": float(item.get("z", 0.0)),
         })
