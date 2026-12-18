@@ -29,6 +29,16 @@ class TestCharacterAnimation2D(unittest.TestCase):
         with self.assertRaises(ValueError):
             CharacterTrack([{"frame": -1}])
 
+    def test_articulated_limb_channels_change_pose(self):
+        palette = get_palette("bright")
+        neutral = np.zeros((360, 640, 3), np.uint8)
+        posed = np.zeros((360, 640, 3), np.uint8)
+        track_a = CharacterTrack([{"frame": 0, "left_arm": 0, "right_leg": 0}])
+        track_b = CharacterTrack([{"frame": 0, "left_arm": -55, "right_leg": 35}])
+        render_character_at_frame(neutral, palette, character_spec(), track_a, 0)
+        render_character_at_frame(posed, palette, character_spec(), track_b, 0)
+        self.assertFalse(np.array_equal(neutral, posed))
+
     def test_track_renders_character_frame(self):
         frame = np.zeros((360, 640, 3), np.uint8)
         track = CharacterTrack([
