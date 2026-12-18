@@ -25,7 +25,7 @@ def finish_frame(frame, style="storybook", seed=0, quality="medium"):
     scale = min(w / 960.0, h / 540.0)
     # Large-to-small brush passes establish broad painted masses, then detail.
     if quality == "draft":
-        sizes, density = (18 * scale, 8 * scale), 0.48
+        sizes, density = (14 * scale,), 0.42
     elif quality == "high":
         sizes, density = (26 * scale, 12 * scale, 5.5 * scale), 0.82
     else:
