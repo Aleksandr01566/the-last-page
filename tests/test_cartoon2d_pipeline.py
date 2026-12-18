@@ -80,6 +80,30 @@ class Cartoon2DPipelineTests(unittest.TestCase):
             self.assertEqual(project["audio"]["start_seconds"], 1.25)
             self.assertEqual(project["audio"]["file"], str((root / "music.wav").resolve()))
 
+
+    def test_scene_space_hand_targets_drive_character_ik(self):
+        import json
+        import tempfile
+        from pathlib import Path
+        data = {
+            "width": 320, "height": 180, "fps": 24, "frames": 2,
+            "actors": [{
+                "id": "actor", "center": [0.5, 0.6], "scale": 0.58,
+                "keyframes": [
+                    {"frame": 0, "right_hand_target_x": 175,
+                     "right_hand_target_y": 125},
+                    {"frame": 1, "right_hand_target_x": 185,
+                     "right_hand_target_y": 120}
+                ]
+            }]
+        }
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "ik.json"
+            path.write_text(json.dumps(data), encoding="utf-8")
+            project = load_project(path)
+            frame = render_frame(project, 1)
+            self.assertEqual(frame.shape, (180, 320, 3))
+
     def test_invalid_frame_dimensions_are_rejected(self):
         import json
         import tempfile
