@@ -68,7 +68,9 @@
           "left_arm": 0,
           "left_elbow": 0,
           "gaze_x": 2,
-          "gaze_y": 0
+          "gaze_y": 0,
+          "right_hand_target_x": 522,
+          "right_hand_target_y": 460
         },
         {
           "frame": 36,
@@ -79,7 +81,9 @@
           "right_hand": "open",
           "head_rotation": -5,
           "gaze_x": 6,
-          "gaze_y": -1
+          "gaze_y": -1,
+          "right_hand_target_x": 497,
+          "right_hand_target_y": 460
         },
         {
           "frame": 72,
@@ -90,7 +94,9 @@
           "right_hand": "fist",
           "head_rotation": 0,
           "gaze_x": 4,
-          "gaze_y": 0
+          "gaze_y": 0,
+          "right_hand_target_x": 497,
+          "right_hand_target_y": 460
         },
         {
           "frame": 143,
@@ -100,7 +106,9 @@
           "right_elbow": 0,
           "right_hand": "open",
           "gaze_x": 0,
-          "gaze_y": 0
+          "gaze_y": 0,
+          "right_hand_target_x": 522,
+          "right_hand_target_y": 460
         }
       ]
     },
@@ -136,7 +144,9 @@
           "left_elbow": -12,
           "left_hand": "open",
           "gaze_x": -5,
-          "gaze_y": 0
+          "gaze_y": 0,
+          "left_hand_target_x": 473,
+          "left_hand_target_y": 460
         },
         {
           "frame": 36,
@@ -147,7 +157,9 @@
           "left_hand": "open",
           "head_rotation": 5,
           "gaze_x": -3,
-          "gaze_y": -1
+          "gaze_y": -1,
+          "left_hand_target_x": 497,
+          "left_hand_target_y": 460
         },
         {
           "frame": 72,
@@ -158,7 +170,9 @@
           "left_hand": "fist",
           "head_rotation": 0,
           "gaze_x": -2,
-          "gaze_y": 0
+          "gaze_y": 0,
+          "left_hand_target_x": 497,
+          "left_hand_target_y": 460
         },
         {
           "frame": 143,
@@ -168,7 +182,9 @@
           "left_elbow": 0,
           "left_hand": "open",
           "gaze_x": 0,
-          "gaze_y": 0
+          "gaze_y": 0,
+          "left_hand_target_x": 473,
+          "left_hand_target_y": 460
         }
       ]
     }
