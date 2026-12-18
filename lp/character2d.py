@@ -248,6 +248,17 @@ def draw_character_cel(spec, palette, expression=None, pose=None, mouth_shape=No
             patch, matrix, (x1-x0, y1-y0), flags=cv2.INTER_LINEAR,
             borderMode=cv2.BORDER_CONSTANT, borderValue=(0, 0, 0, 0))
 
+    # Optional torso lean: rotate the torso, arms and accessories as one
+    # cut-out layer while leaving the head independently controllable.
+    torso_angle = float(np.clip(pose.get("torso_rotation", 0.0), -20, 20))
+    if torso_angle:
+        x0, y0, x1, y1 = 70, 340, 530, 665
+        patch = cel[y0:y1, x0:x1].copy()
+        matrix = cv2.getRotationMatrix2D((300-x0, 390-y0), torso_angle, 1.0)
+        cel[y0:y1, x0:x1] = cv2.warpAffine(
+            patch, matrix, (x1-x0, y1-y0), flags=cv2.INTER_LINEAR,
+            borderMode=cv2.BORDER_CONSTANT, borderValue=(0, 0, 0, 0))
+
     # Cheeks and optional simple scarf.
     cv2.ellipse(cel, (205, 270), (20, 9), 0, 0, 360, (238, 139, 139, 150), -1, cv2.LINE_AA)
     cv2.ellipse(cel, (395, 270), (20, 9), 0, 0, 360, (238, 139, 139, 150), -1, cv2.LINE_AA)
