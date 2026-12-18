@@ -18,7 +18,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from lp.animation2d import CharacterTrack, AutoBlinkTrack
-from lp.character2d import character_spec, render_character, character_hand_positions
+from lp.character2d import (character_spec, render_character, character_hand_positions,
+                            arm_ik_for_scene_target)
 from lp.dialogue2d import DialogueTrack
 from lp.interaction2d import PropInteractionTrack, evaluate_prop_for_character, evaluate_prop_between_characters
 from lp.parallax import ParallaxStage
@@ -255,6 +256,17 @@ def render_frame(project, frame_index):
         scale = float(channels.pop("scale", actor["scale"]))
         expression = channels.pop("expression", None)
         mouth = channels.pop("mouth", None)
+        for side in ("left", "right"):
+            target_x = channels.pop(side + "_hand_target_x", None)
+            target_y = channels.pop(side + "_hand_target_y", None)
+            bend = channels.pop(side + "_arm_bend", 1.0)
+            if target_x is not None or target_y is not None:
+                if target_x is None or target_y is None:
+                    raise ValueError("%s hand IK requires both target_x and target_y" % side)
+                channels.update(arm_ik_for_scene_target(
+                    side, (target_x, target_y), spec=actor["spec"], pose=channels,
+                    center=center, scale=scale,
+                    frame_size=(project["width"], project["height"]), bend=bend))
         if actor["dialogue"] is not None:
             channels["viseme"] = actor["dialogue"].viseme_at_frame(frame_index)
         if "blink" not in channels:
