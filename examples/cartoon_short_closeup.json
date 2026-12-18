@@ -48,7 +48,10 @@
         "hair_color": "accent3",
         "ear_style": "round",
         "hair_style": "bob",
-        "accessory": "scarf"
+        "accessory": "scarf",
+        "head_shape": "oval",
+        "body_shape": "tall",
+        "face_accessory": "glasses"
       },
       "auto_blink": {
         "interval_seconds": 3.1,
@@ -115,7 +118,10 @@
         "skin_color": "#f2c49b",
         "ear_style": "point",
         "hair_style": "tuft",
-        "accessory": "none"
+        "accessory": "bowtie",
+        "head_shape": "square",
+        "body_shape": "soft",
+        "headwear": "beanie"
       },
       "auto_blink": {
         "interval_seconds": 3.6,
