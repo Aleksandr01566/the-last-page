@@ -14,12 +14,26 @@ class CharacterTrack:
         self.fps = float(fps)
         if self.fps <= 0:
             raise ValueError("fps must be positive")
-        self.keyframes = sorted(
+        raw_keys = sorted(
             [{"frame": int(k["frame"]), **deepcopy(k)} for k in keyframes],
             key=lambda item: item["frame"])
-        frames = [k["frame"] for k in self.keyframes]
+        frames = [k["frame"] for k in raw_keys]
         if frames[0] < 0 or len(set(frames)) != len(frames):
             raise ValueError("keyframe indices must be unique and non-negative")
+        # Partial keyframes are common in authored animation. Seed channels
+        # from their first authored value, then hold the last value whenever a
+        # later key omits that channel. This prevents None from reaching rigs.
+        initial = {}
+        for key in raw_keys:
+            for channel, value in key.items():
+                if channel != "frame" and channel not in initial:
+                    initial[channel] = deepcopy(value)
+        current = deepcopy(initial)
+        self.keyframes = []
+        for key in raw_keys:
+            current.update({name: deepcopy(value) for name, value in key.items()
+                            if name != "frame"})
+            self.keyframes.append({"frame": key["frame"], **deepcopy(current)})
 
     def evaluate(self, frame):
         frame = max(0.0, float(frame))
