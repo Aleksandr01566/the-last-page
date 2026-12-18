@@ -24,6 +24,20 @@ class TestCharacterAnimation2D(unittest.TestCase):
         self.assertEqual(track.evaluate(8)["expression"], "happy")
         self.assertTrue(track.evaluate(8)["blink"])
 
+
+    def test_partial_keyframes_hold_previous_channel_values(self):
+        track = CharacterTrack([
+            {"frame": 0, "left_arm": -10, "expression": "neutral"},
+            {"frame": 10, "right_arm": 25, "expression": "surprised"},
+            {"frame": 20, "expression": "happy"},
+        ])
+        middle = track.evaluate(10)
+        last = track.evaluate(20)
+        self.assertEqual(middle["left_arm"], -10)
+        self.assertEqual(last["left_arm"], -10)
+        self.assertEqual(last["right_arm"], 25)
+        self.assertEqual(last["expression"], "happy")
+
     def test_track_rejects_duplicate_or_negative_frames(self):
         with self.assertRaises(ValueError):
             CharacterTrack([{"frame": 0}, {"frame": 0}])
