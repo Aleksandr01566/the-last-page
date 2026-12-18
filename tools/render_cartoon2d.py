@@ -91,7 +91,8 @@ def load_project(path):
         return {"width": reference[0], "height": reference[1], "fps": reference[2],
                 "frames": cursor, "shots": shots,
                 "audio": _load_audio_config(data.get("audio"), path.parent),
-                "art_style": data.get("art_style", "storybook")}
+                "art_style": data.get("art_style", "storybook"),
+                "paint_quality": data.get("paint_quality", "medium")}
     width = int(data.get("width", 960))
     height = int(data.get("height", 540))
     fps = int(data.get("fps", 24))
@@ -204,7 +205,8 @@ def load_project(path):
             "palette": palette, "stage": stage, "actors": actors, "props": props,
             "camera_keyframes": camera_keys,
             "audio": _load_audio_config(data.get("audio"), path.parent),
-            "art_style": data.get("art_style", "storybook")}
+            "art_style": data.get("art_style", "storybook"),
+            "paint_quality": data.get("paint_quality", "medium")}
 
 
 def _draw_prop(frame, prop, transform):
