@@ -50,8 +50,45 @@ class CharacterTrack:
                 if key != "frame"}
 
 
+
+class AutoBlinkTrack:
+    """Deterministic periodic blinking, sampled by render frame."""
+
+    def __init__(self, fps=24, interval_seconds=3.4, duration_seconds=0.12,
+                 phase_seconds=0.0):
+        self.fps = float(fps)
+        self.interval = float(interval_seconds)
+        self.duration = float(duration_seconds)
+        self.phase = float(phase_seconds)
+        if self.fps <= 0 or self.interval <= 0 or self.duration <= 0:
+            raise ValueError("fps, blink interval and duration must be positive")
+        if self.duration >= self.interval:
+            raise ValueError("blink duration must be shorter than its interval")
+
+    def evaluate(self, frame):
+        """Return True while the character's eyes should be closed."""
+        seconds = max(0.0, float(frame)) / self.fps + self.phase
+        position = seconds % self.interval
+        return position < self.duration
+
+
+def gaze_towards(origin, target, max_x=8, max_y=6):
+    """Convert scene-space points into bounded character gaze offsets.
+
+    Coordinates use the same screen-space orientation as the rendered frame:
+    positive x points right and positive y points down.
+    """
+    ox, oy = float(origin[0]), float(origin[1])
+    tx, ty = float(target[0]), float(target[1])
+    dx, dy = tx - ox, ty - oy
+    length = max((dx * dx + dy * dy) ** 0.5, 1.0)
+    return {
+        "gaze_x": max(-8.0, min(8.0, dx / length * float(max_x))),
+        "gaze_y": max(-6.0, min(6.0, dy / length * float(max_y))),
+    }
+
 def render_character_at_frame(frame, palette, spec, track, frame_index,
-                              center=(0.5, 0.58), scale=0.72, dialogue=None):
+                              center=(0.5, 0.58), scale=0.72, dialogue=None, auto_blink=None):
     """Evaluate a pose track and optional timed dialogue, then draw the frame.
 
     When dialogue is supplied its active viseme takes precedence over the
@@ -64,5 +101,7 @@ def render_character_at_frame(frame, palette, spec, track, frame_index,
     mouth = channels.pop("mouth", None)
     if dialogue is not None:
         channels["viseme"] = dialogue.viseme_at_frame(frame_index)
+    if auto_blink is not None:
+        channels["blink"] = auto_blink.evaluate(frame_index)
     return render_character(frame, palette, spec, expression, center, scale,
                             pose=channels, mouth_shape=mouth)
