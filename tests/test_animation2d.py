@@ -57,6 +57,23 @@ class TestCharacterAnimation2D(unittest.TestCase):
             draw_character_cel(character_spec(), get_palette("bright"),
                                pose={"left_hand": "claw"})
 
+    def test_gaze_and_visemes_change_rendered_face(self):
+        palette = get_palette("bright")
+        neutral = np.zeros((360, 640, 3), np.uint8)
+        acted = np.zeros((360, 640, 3), np.uint8)
+        render_character_at_frame(neutral, palette, character_spec(),
+                                  CharacterTrack([{"frame": 0}]), 0)
+        render_character_at_frame(acted, palette, character_spec(),
+                                  CharacterTrack([{"frame": 0, "gaze_x": 7,
+                                                   "gaze_y": -4, "viseme": "O"}]), 0)
+        self.assertFalse(np.array_equal(neutral, acted))
+
+    def test_unknown_viseme_is_rejected(self):
+        from lp.character2d import draw_character_cel
+        with self.assertRaises(ValueError):
+            draw_character_cel(character_spec(), get_palette("bright"),
+                               pose={"viseme": "UNKNOWN"})
+
     def test_track_renders_character_frame(self):
         frame = np.zeros((360, 640, 3), np.uint8)
         track = CharacterTrack([
