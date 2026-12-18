@@ -9,7 +9,7 @@ def main():
     ap=argparse.ArgumentParser()
     ap.add_argument("--out",default="dist/cartoon-test.mp4"); ap.add_argument("--scene",default=None)
     ap.add_argument("--width",type=int,default=None); ap.add_argument("--height",type=int,default=None)
-    ap.add_argument("--fps",type=int,default=24); ap.add_argument("--frames",type=int,default=None)
+    ap.add_argument("--fps",type=int,default=None); ap.add_argument("--frames",type=int,default=None)
     ap.add_argument("--style",choices=["Cartoon 3D","Cinematic 3D"],default="Cartoon 3D")
     ap.add_argument("--outline",action="store_true",help="Force ink outlines")
     a=ap.parse_args(); os.makedirs(os.path.dirname(a.out) or ".",exist_ok=True)
