@@ -112,3 +112,38 @@ position. This is a transform/attachment primitive, not a complete grasp
 solver: it does not detect collisions, calculate finger contact, or infer hand
 positions from a character rig. The caller must pass consistent scene-space
 hand coordinates and render the prop at the returned transform.
+
+
+The character builder can calculate scene-space hand centers from the same
+pose channels used to draw the character. This lets attached props follow arm,
+elbow, torso and bob animation without manually keyframing each hand position:
+
+```python
+from lp.animation2d import CharacterTrack
+from lp.character2d import character_spec
+from lp.interaction2d import PropInteractionTrack, evaluate_prop_for_character
+
+actor = CharacterTrack([
+    {"frame": 0, "right_arm": 0, "right_elbow": 0},
+    {"frame": 12, "right_arm": -35, "right_elbow": 20},
+])
+cup = PropInteractionTrack([
+    {"frame": 0, "x": 0, "y": 0, "attachment": "right_hand",
+     "offset": [12, -6]},
+    {"frame": 24, "x": 0, "y": 0, "attachment": "right_hand",
+     "offset": [12, -6]},
+])
+
+cup_pose = evaluate_prop_for_character(
+    cup, frame=8, character_spec=character_spec(),
+    character_track=actor, center=(0.5, 0.58), scale=0.72,
+    frame_size=(640, 360))
+```
+
+`evaluate_prop_for_character` evaluates the actor pose, calculates both
+hand centers using the same normalized placement and scale geometry as
+`render_character`, then evaluates the prop attachment. `frame_size`
+is a two-item tuple: image width followed by image height, in pixels. The
+helper returns the prop transform; the scene code remains responsible for
+drawing the prop. Hand centers are approximate attachment points on the
+cut-out hands, not finger contact or a physics-based grasp.
