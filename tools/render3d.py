@@ -4,7 +4,7 @@ ROOT=os.path.abspath(os.path.join(os.path.dirname(__file__),"..")); sys.path.ins
 from lp3d.raster import render
 from lp3d.styles import get_style
 from lp3d.scene_io import load_scene
-from examples.cartoon_test import build_scene
+from lp3d.scene_io import load_scene
 def main():
     ap=argparse.ArgumentParser()
     ap.add_argument("--out",default="dist/cartoon-test.mp4"); ap.add_argument("--scene",default=None)
@@ -18,7 +18,7 @@ def main():
     if a.scene:
         scene=load_scene(a.scene,width=a.width,height=a.height,fps=a.fps,frames=a.frames)
     else:
-        scene=build_scene(a.width or 640,a.height or 360,a.fps or 24,a.frames or 96)
+        scene=load_scene(os.path.join(ROOT,"examples","generic_character_3d.json"),width=a.width,height=a.height,fps=a.fps,frames=a.frames)
     profile=get_style(a.style); scene.light.ambient=profile.ambient; scene.light.intensity=profile.light_intensity
     scale=max(1,int(profile.supersample))
     cmd=[ff,"-y","-v","error","-f","rawvideo","-pix_fmt","bgr24","-s",f"{scene.width}x{scene.height}","-r",str(scene.fps),"-i","-","-an","-c:v","libx264","-pix_fmt","yuv420p","-movflags","+faststart",a.out]
