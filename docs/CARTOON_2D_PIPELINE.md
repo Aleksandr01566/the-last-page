@@ -46,9 +46,10 @@ pipeline demonstration, not finished broadcast-quality character art.
   midpoint of the key interval. Author the two arm performances so the hands
   meet at the transfer point.
 
+An optional `audio` field can point to a soundtrack file (`wav`, `mp3`, etc.) using a path relative to the project JSON. It supports `volume` (0–4) and `start_seconds`; FFmpeg muxes the soundtrack, pads/trims it to the final film duration and encodes AAC. For a shot playlist, put the single soundtrack on the playlist JSON.
+
 Dialogue cues use seconds and viseme labels; they are authored manually.
-There is no automatic speech recognition, audio-to-viseme extraction, sound
-mixing, full inverse kinematics, collision solver or 3D facial rig yet.
+There is no automatic speech recognition, audio-to-viseme extraction, per-character dialogue mixing, full inverse kinematics, collision solver or 3D facial rig yet.
 
 ## Quality settings
 
