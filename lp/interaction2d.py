@@ -102,3 +102,19 @@ class PropInteractionTrack:
             x, y = float(hand[0])+offset[0], float(hand[1])+offset[1]
         return {"x": x, "y": y, "rotation": float(channels.get("rotation", 0.0)),
                 "attachment": attachment}
+
+
+def evaluate_prop_for_character(prop_track, frame, character_spec,
+                                 character_track, center=(0.5, 0.58),
+                                 scale=0.72, frame_size=(640, 360)):
+    """Evaluate an attached prop using the character track's current hand pose.
+
+    This convenience function keeps prop and character animation in the same
+    frame space. The caller still renders the returned prop transform.
+    """
+    from .character2d import character_hand_positions
+    channels = character_track.evaluate(frame)
+    hands = character_hand_positions(
+        character_spec, pose=channels, center=center, scale=scale,
+        frame_size=frame_size)
+    return prop_track.evaluate(frame, hand_positions=hands)
