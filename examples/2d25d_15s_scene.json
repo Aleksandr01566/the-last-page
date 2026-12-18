@@ -1,0 +1,318 @@
+{
+  "width": 960,
+  "height": 540,
+  "fps": 24,
+  "frames": 360,
+  "palette": "pastel",
+  "background": "#bfe3e8",
+  "camera_keyframes": [
+    {
+      "frame": 0,
+      "eye": [
+        0,
+        -8,
+        3
+      ],
+      "target": [
+        0,
+        8,
+        3
+      ],
+      "focal": 550
+    },
+    {
+      "frame": 180,
+      "eye": [
+        0.5,
+        -7.2,
+        3.15
+      ],
+      "target": [
+        0,
+        8,
+        3
+      ],
+      "focal": 575
+    },
+    {
+      "frame": 359,
+      "eye": [
+        -0.25,
+        -7.6,
+        3.05
+      ],
+      "target": [
+        0,
+        8,
+        3
+      ],
+      "focal": 560
+    }
+  ],
+  "actors": [
+    {
+      "id": "mira",
+      "center": [
+        0.38,
+        0.6
+      ],
+      "scale": 0.56,
+      "z": 1,
+      "character": {
+        "name": "Mira",
+        "body_color": "accent1",
+        "hair_color": "accent3",
+        "ear_style": "round",
+        "hair_style": "bob",
+        "accessory": "scarf",
+        "head_shape": "oval",
+        "body_shape": "tall",
+        "face_accessory": "glasses"
+      },
+      "auto_blink": {
+        "interval_seconds": 3.1,
+        "phase_seconds": 0.2
+      },
+      "keyframes": [
+        {
+          "frame": 0,
+          "expression": "happy",
+          "mouth": "smile",
+          "right_arm": 0,
+          "right_elbow": 0,
+          "right_hand": "open",
+          "left_arm": 0,
+          "left_elbow": 0,
+          "gaze_x": 0,
+          "gaze_y": 0,
+          "bob": 0
+        },
+        {
+          "frame": 48,
+          "expression": "surprised",
+          "mouth": "round",
+          "right_arm": -18,
+          "right_elbow": 12,
+          "right_hand": "open",
+          "head_rotation": -4,
+          "gaze_x": 6,
+          "bob": 2
+        },
+        {
+          "frame": 96,
+          "expression": "happy",
+          "mouth": "smile",
+          "right_arm": -28,
+          "right_elbow": 18,
+          "right_hand": "open",
+          "head_rotation": 0,
+          "gaze_x": 5,
+          "right_hand_target_x": 500,
+          "right_hand_target_y": 458,
+          "bob": 1
+        },
+        {
+          "frame": 168,
+          "expression": "happy",
+          "mouth": "smile",
+          "right_arm": -20,
+          "right_elbow": 10,
+          "right_hand": "open",
+          "gaze_x": 4,
+          "right_hand_target_x": 500,
+          "right_hand_target_y": 458
+        },
+        {
+          "frame": 216,
+          "expression": "surprised",
+          "mouth": "round",
+          "right_arm": -10,
+          "right_elbow": 4,
+          "right_hand": "open",
+          "head_rotation": 5,
+          "gaze_x": 0,
+          "right_hand_target_x": 500,
+          "right_hand_target_y": 458
+        },
+        {
+          "frame": 264,
+          "expression": "happy",
+          "mouth": "smile",
+          "right_arm": 0,
+          "right_elbow": 0,
+          "right_hand": "fist",
+          "head_rotation": 0,
+          "gaze_x": 0
+        },
+        {
+          "frame": 359,
+          "expression": "happy",
+          "mouth": "smile",
+          "right_arm": 0,
+          "right_elbow": 0,
+          "right_hand": "open",
+          "gaze_x": 0
+        }
+      ]
+    },
+    {
+      "id": "tomo",
+      "center": [
+        0.65,
+        0.6
+      ],
+      "scale": 0.56,
+      "z": 1,
+      "character": {
+        "name": "Tomo",
+        "body_color": "accent3",
+        "hair_color": "accent2",
+        "skin_color": "#f2c49b",
+        "ear_style": "point",
+        "hair_style": "tuft",
+        "accessory": "bowtie",
+        "head_shape": "square",
+        "body_shape": "soft",
+        "headwear": "beanie"
+      },
+      "auto_blink": {
+        "interval_seconds": 3.6,
+        "phase_seconds": 1.1
+      },
+      "keyframes": [
+        {
+          "frame": 0,
+          "expression": "neutral",
+          "mouth": "closed",
+          "left_arm": 22,
+          "left_elbow": -8,
+          "left_hand": "open",
+          "gaze_x": -4,
+          "bob": 0
+        },
+        {
+          "frame": 48,
+          "expression": "surprised",
+          "mouth": "round",
+          "left_arm": 12,
+          "left_elbow": -12,
+          "left_hand": "open",
+          "head_rotation": 4,
+          "gaze_x": -2
+        },
+        {
+          "frame": 96,
+          "expression": "happy",
+          "mouth": "smile",
+          "left_arm": 8,
+          "left_elbow": -10,
+          "left_hand": "open",
+          "gaze_x": -2,
+          "left_hand_target_x": 500,
+          "left_hand_target_y": 458
+        },
+        {
+          "frame": 168,
+          "expression": "happy",
+          "mouth": "smile",
+          "left_arm": 8,
+          "left_elbow": -10,
+          "left_hand": "open",
+          "gaze_x": -2,
+          "left_hand_target_x": 500,
+          "left_hand_target_y": 458
+        },
+        {
+          "frame": 216,
+          "expression": "surprised",
+          "mouth": "round",
+          "left_arm": 0,
+          "left_elbow": 0,
+          "left_hand": "fist",
+          "head_rotation": -4,
+          "gaze_x": 2
+        },
+        {
+          "frame": 264,
+          "expression": "happy",
+          "mouth": "smile",
+          "left_arm": 0,
+          "left_elbow": 0,
+          "left_hand": "fist",
+          "head_rotation": 0,
+          "gaze_x": 0
+        },
+        {
+          "frame": 359,
+          "expression": "happy",
+          "mouth": "smile",
+          "left_arm": 0,
+          "left_elbow": 0,
+          "left_hand": "open",
+          "gaze_x": 0
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "id": "seed_gift",
+      "shape": "rect",
+      "size": [
+        56,
+        42
+      ],
+      "fill": "#f3c66e",
+      "outline": "#342b45",
+      "giver": "mira",
+      "receiver": "tomo",
+      "z": 2,
+      "keyframes": [
+        {
+          "frame": 0,
+          "x": 0,
+          "y": 0,
+          "rotation": -8,
+          "attachment": "mira_right_hand",
+          "offset": [
+            14,
+            -5
+          ]
+        },
+        {
+          "frame": 96,
+          "x": 0,
+          "y": 0,
+          "rotation": 0,
+          "attachment": "mira_right_hand",
+          "offset": [
+            14,
+            -5
+          ]
+        },
+        {
+          "frame": 180,
+          "x": 0,
+          "y": 0,
+          "rotation": 2,
+          "attachment": "tomo_left_hand",
+          "offset": [
+            -8,
+            -5
+          ]
+        },
+        {
+          "frame": 359,
+          "x": 0,
+          "y": 0,
+          "rotation": 5,
+          "attachment": "tomo_left_hand",
+          "offset": [
+            -8,
+            -5
+          ]
+        }
+      ]
+    }
+  ]
+}
