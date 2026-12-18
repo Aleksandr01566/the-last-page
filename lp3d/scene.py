@@ -1,6 +1,8 @@
-"""Scene graph and deterministic keyframe transforms."""
+"""Scene graph, transforms and optional character deformation."""
 from dataclasses import dataclass,field
 import numpy as np
+from .rig import apply_morphs
+
 def _v3(v): return np.asarray(v,dtype=np.float32)
 @dataclass
 class Camera:
@@ -23,6 +25,9 @@ class Object3D:
     scale: tuple=(1,1,1)
     name: str="object"
     keyframes: dict=field(default_factory=dict)
+    rig: object=None
+    morph_targets: list=field(default_factory=list)
+    morph_keyframes: dict=field(default_factory=dict)
     def transform_at(self,frame):
         p=_v3(self.position); r=_v3(self.rotation); s=_v3(self.scale)
         if not self.keyframes: return p,r,s
@@ -35,6 +40,22 @@ class Object3D:
         def mix(key,base):
             x=_v3(a.get(key,base)); y=_v3(b.get(key,base)); return x*(1-t)+y*t
         return mix("position",p),mix("rotation",r),mix("scale",s)
+    def vertices_at(self,frame):
+        vertices=self.mesh.vertices
+        if self.rig is not None: vertices=self.rig.deform(vertices,frame)
+        if self.morph_targets:
+            weights={}
+            keys=sorted(self.morph_keyframes)
+            if keys:
+                if frame<=keys[0]: weights=self.morph_keyframes[keys[0]]
+                elif frame>=keys[-1]: weights=self.morph_keyframes[keys[-1]]
+                else:
+                    lo=max(k for k in keys if k<=frame); hi=min(k for k in keys if k>=frame)
+                    t=(frame-lo)/(hi-lo)
+                    names=set(self.morph_keyframes[lo])|set(self.morph_keyframes[hi])
+                    weights={n:float(self.morph_keyframes[lo].get(n,0))*(1-t)+float(self.morph_keyframes[hi].get(n,0))*t for n in names}
+            vertices=apply_morphs(vertices,self.morph_targets,weights)
+        return vertices
 @dataclass
 class Scene:
     objects: list=field(default_factory=list)
