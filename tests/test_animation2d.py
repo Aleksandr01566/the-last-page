@@ -39,6 +39,24 @@ class TestCharacterAnimation2D(unittest.TestCase):
         render_character_at_frame(posed, palette, character_spec(), track_b, 0)
         self.assertFalse(np.array_equal(neutral, posed))
 
+    def test_elbow_knee_head_and_hand_channels_change_pose(self):
+        palette = get_palette("bright")
+        a = np.zeros((360, 640, 3), np.uint8)
+        b = np.zeros((360, 640, 3), np.uint8)
+        track_a = CharacterTrack([{"frame": 0}])
+        track_b = CharacterTrack([{"frame": 0, "left_elbow": 65,
+                                   "right_knee": -30, "head_rotation": 18,
+                                   "left_hand": "fist", "right_hand": "point"}])
+        render_character_at_frame(a, palette, character_spec(), track_a, 0)
+        render_character_at_frame(b, palette, character_spec(), track_b, 0)
+        self.assertFalse(np.array_equal(a, b))
+
+    def test_invalid_hand_pose_is_rejected(self):
+        from lp.character2d import draw_character_cel
+        with self.assertRaises(ValueError):
+            draw_character_cel(character_spec(), get_palette("bright"),
+                               pose={"left_hand": "claw"})
+
     def test_track_renders_character_frame(self):
         frame = np.zeros((360, 640, 3), np.uint8)
         track = CharacterTrack([
