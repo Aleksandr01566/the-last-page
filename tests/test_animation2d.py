@@ -1,6 +1,7 @@
 import unittest
 import numpy as np
-from lp.animation2d import (CharacterTrack, render_character_at_frame,\n                            AutoBlinkTrack, gaze_towards)
+from lp.animation2d import (CharacterTrack, render_character_at_frame,
+                            AutoBlinkTrack, gaze_towards)
 from lp.character2d import character_spec
 from lp.style2d import get_palette
 
