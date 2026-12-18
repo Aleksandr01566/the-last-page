@@ -18,8 +18,8 @@ render_character_at_frame(frame, palette, character_spec, performance, frame_ind
 Supported channels: `expression`, `mouth` (`auto`, `closed`, `open`, `wide`,
 `round`, `frown`, `smile`), `blink`, `bob`, `left_arm`, `right_arm`,
 `left_leg`, `right_leg`, `left_elbow`, `right_elbow`, `left_knee`,
-`right_knee`, `head_rotation`, `left_hand`, `right_hand`, `gaze_x`,
-`gaze_y` and `viseme`. Limb and joint
+`right_knee`, `head_rotation`, `torso_rotation`, `left_hand`, `right_hand`,
+`gaze_x`, `gaze_y` and `viseme`. Limb and joint
 channels are angles in degrees. Hand poses are `open`, `fist` or `point`. Gaze offsets are clamped to keep pupils
 inside the eyes. `viseme` supports `rest`, `M`, `B`, `P`, `F`, `V`, `L`, `A`,
 `E`, `I`, `O` and `U`; these are simple mouth-shape presets, not phoneme
@@ -52,3 +52,29 @@ timestamps from speech recognition.
 
 This remains a deterministic 2D cut-out prototype, not a full deformable
 skeleton. Joint connections, occlusion and foreshortening are simplified.
+
+
+## Automatic blinking and gaze targets
+
+A deterministic blink cycle can be layered over a normal pose track:
+
+```python
+from lp.animation2d import AutoBlinkTrack, gaze_towards
+
+blinks = AutoBlinkTrack(fps=24, interval_seconds=3.4,
+                        duration_seconds=0.12)
+render_character_at_frame(frame, palette, character_spec, performance,
+                           frame_index=42, auto_blink=blinks)
+
+# Convert a scene-space target point into the character's gaze channels.
+look = gaze_towards(origin=(320, 260), target=(510, 180))
+```
+
+The blink cycle repeats at a fixed interval, so renders are reproducible.
+Use a different `phase_seconds` value to offset different characters'
+blink cycles. `gaze_towards` returns bounded `gaze_x` and `gaze_y`
+offsets; the caller supplies the character's eye-origin and target positions
+in scene coordinates. The new `torso_rotation` channel tilts the torso and
+attached cut-out parts within a limited range. These are stylised 2D
+approximations, not full-body inverse kinematics or physically based motion.
+
