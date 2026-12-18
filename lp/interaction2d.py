@@ -125,7 +125,7 @@ def evaluate_prop_for_character(prop_track, frame, character_spec,
 def evaluate_prop_between_characters(
         prop_track, frame, giver_spec, giver_track, receiver_spec,
         receiver_track, giver_center=(0.38, 0.58),
-        receiver_center=(0.68, 0.58), scale=0.72,
+        receiver_center=(0.68, 0.58), scale=0.72, receiver_scale=None,
         frame_size=(640, 360)):
     """Evaluate a prop attached to either actor during a handoff.
 
@@ -140,7 +140,8 @@ def evaluate_prop_between_characters(
         giver_spec, pose=giver_pose, center=giver_center, scale=scale,
         frame_size=frame_size)
     receiver_hands = character_hand_positions(
-        receiver_spec, pose=receiver_pose, center=receiver_center, scale=scale,
+        receiver_spec, pose=receiver_pose, center=receiver_center,
+        scale=scale if receiver_scale is None else receiver_scale,
         frame_size=frame_size)
     hands = {
         "giver_left_hand": giver_hands["left_hand"],
