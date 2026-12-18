@@ -1,0 +1,211 @@
+"""Reusable procedural 2D character builder.
+
+Characters are assembled from editable design parameters and separated visual
+parts. The API is independent of any sample mascot and can be driven by JSON.
+Coordinates are authored on a transparent 600x700 cel and composited into a
+scene frame.
+"""
+from copy import deepcopy
+import cv2
+import numpy as np
+
+DEFAULT_CHARACTER = {
+    "name": "character",
+    "body_color": "accent1",
+    "secondary_color": "highlight",
+    "skin_color": "skin",
+    "hair_color": "accent3",
+    "eye_color": "ink",
+    "head_scale": 1.0,
+    "body_width": 0.78,
+    "body_height": 0.88,
+    "ear_style": "round",
+    "hair_style": "tuft",
+    "body_shape": "soft",
+    "accessory": "scarf",
+    "expression": "happy",
+}
+
+EXPRESSIONS = ("happy", "neutral", "sad", "surprised", "angry", "sleepy")
+
+
+def character_spec(**overrides):
+    """Return a fresh editable character specification."""
+    spec = deepcopy(DEFAULT_CHARACTER)
+    spec.update(overrides)
+    return spec
+
+
+def _color(value, palette, fallback):
+    if isinstance(value, (tuple, list)) and len(value) >= 3:
+        return tuple(int(np.clip(v, 0, 255)) for v in value[:3])
+    if isinstance(value, str) and value.startswith("#") and len(value) == 7:
+        return tuple(int(value[i:i+2], 16) for i in (1, 3, 5))
+    if isinstance(value, str) and hasattr(palette, value):
+        found = getattr(palette, value)
+        if isinstance(found, str) and found.startswith("#"):
+            return tuple(int(found[i:i+2], 16) for i in (1, 3, 5))
+    return fallback
+
+
+def _shape(img, points, fill, ink, width=7):
+    pts = np.asarray(points, np.int32)
+    cv2.fillPoly(img, [pts], (*fill, 255), cv2.LINE_AA)
+    cv2.polylines(img, [pts], True, (*ink, 255), width, cv2.LINE_AA)
+
+
+def _ellipse(img, center, axes, fill, ink, width=7):
+    cv2.ellipse(img, center, axes, 0, 0, 360, (*ink, 255), width+2, cv2.LINE_AA)
+    cv2.ellipse(img, center, axes, 0, 0, 360, (*fill, 255), -1, cv2.LINE_AA)
+
+
+def _stroke(img, points, color, width=5):
+    cv2.polylines(img, [np.asarray(points, np.int32)], False,
+                  (*color, 255), width, cv2.LINE_AA)
+
+
+def draw_character_cel(spec, palette, expression=None):
+    """Build a transparent character cel; spec values override defaults."""
+    s = character_spec(**(spec or {}))
+    expression = expression or s.get("expression", "happy")
+    if expression not in EXPRESSIONS:
+        raise ValueError("Unknown expression %r; choose from %s" %
+                         (expression, ", ".join(EXPRESSIONS)))
+    ink = _color("ink", palette, (48, 36, 59))
+    body = _color(s.get("body_color"), palette, (238, 111, 104))
+    secondary = _color(s.get("secondary_color"), palette, (255, 241, 201))
+    skin = _color(s.get("skin_color"), palette, (255, 214, 173))
+    hair = _color(s.get("hair_color"), palette, (117, 185, 232))
+    eye = _color(s.get("eye_color"), palette, ink)
+    cel = np.zeros((700, 600, 4), np.uint8)
+
+    # Back accessories and legs.
+    _stroke(cel, [(245, 535), (235, 610), (220, 625)], ink, 22)
+    _stroke(cel, [(355, 535), (365, 610), (380, 625)], ink, 22)
+    _stroke(cel, [(245, 535), (235, 610), (220, 625)], body, 15)
+    _stroke(cel, [(355, 535), (365, 610), (380, 625)], body, 15)
+    _ellipse(cel, (218, 630), (39, 18), secondary, ink, 5)
+    _ellipse(cel, (382, 630), (39, 18), secondary, ink, 5)
+
+    # Optional ears; styles alter silhouette, not the character identity.
+    ear_style = s.get("ear_style", "round")
+    if ear_style == "point":
+        _shape(cel, [(185, 215), (185, 90), (275, 175)], body, ink)
+        _shape(cel, [(415, 175), (505, 90), (505, 215)], body, ink)
+        _shape(cel, [(207, 177), (205, 125), (246, 171)], skin, ink, 3)
+        _shape(cel, [(454, 171), (495, 125), (493, 177)], skin, ink, 3)
+    elif ear_style == "round":
+        _ellipse(cel, (183, 230), (48, 58), body, ink)
+        _ellipse(cel, (417, 230), (48, 58), body, ink)
+        _ellipse(cel, (183, 230), (23, 31), skin, ink, 3)
+        _ellipse(cel, (417, 230), (23, 31), skin, ink, 3)
+    elif ear_style != "none":
+        raise ValueError("ear_style must be point, round or none")
+
+    # Body and arms, with proportions controlled independently of the head.
+    bw = float(np.clip(s.get("body_width", .78), .45, 1.15))
+    bh = float(np.clip(s.get("body_height", .88), .55, 1.2))
+    half = int(150 * bw)
+    top, bottom = int(380 - 45 * (bh-0.88)), int(565 + 35 * (bh-0.88))
+    _ellipse(cel, (300, (top+bottom)//2), (half, (bottom-top)//2), body, ink, 8)
+    _stroke(cel, [(300-half+8, 415), (145, 455), (132, 505)], ink, 27)
+    _stroke(cel, [(300-half+8, 415), (145, 455), (132, 505)], body, 19)
+    _stroke(cel, [(300+half-8, 415), (455, 455), (468, 505)], ink, 27)
+    _stroke(cel, [(300+half-8, 415), (455, 455), (468, 505)], body, 19)
+    _ellipse(cel, (130, 511), (21, 17), skin, ink, 4)
+    _ellipse(cel, (470, 511), (21, 17), skin, ink, 4)
+
+    # Neck and head scale.
+    _ellipse(cel, (300, 330), (48, 45), skin, ink, 5)
+    hs = float(np.clip(s.get("head_scale", 1.0), .72, 1.35))
+    head_axes = (int(150*hs), int(145*hs))
+    _ellipse(cel, (300, 225), head_axes, skin, ink, 8)
+
+    hair_style = s.get("hair_style", "tuft")
+    if hair_style == "tuft":
+        _shape(cel, [(175, 150), (190, 75), (250, 115), (285, 48),
+                     (322, 112), (390, 68), (425, 150), (390, 137),
+                     (350, 155), (300, 140), (245, 157), (205, 140)],
+               hair, ink, 6)
+    elif hair_style == "bob":
+        _shape(cel, [(150, 230), (155, 125), (215, 72), (300, 55),
+                     (385, 72), (445, 125), (450, 260), (410, 315),
+                     (400, 205), (200, 205), (190, 315)], hair, ink, 7)
+    elif hair_style != "none":
+        raise ValueError("hair_style must be tuft, bob or none")
+
+    # Face layout is deliberately shared so expressions can be swapped at runtime.
+    if expression == "sleepy":
+        _stroke(cel, [(220, 220), (250, 225)], eye, 7)
+        _stroke(cel, [(350, 225), (380, 220)], eye, 7)
+    else:
+        eye_h = 13 if expression == "surprised" else 10
+        _ellipse(cel, (245, 220), (18, eye_h+8), (255, 250, 238), ink, 3)
+        _ellipse(cel, (355, 220), (18, eye_h+8), (255, 250, 238), ink, 3)
+        cv2.ellipse(cel, (248, 222), (8, eye_h), 0, 0, 360, (*eye, 255), -1, cv2.LINE_AA)
+        cv2.ellipse(cel, (352, 222), (8, eye_h), 0, 0, 360, (*eye, 255), -1, cv2.LINE_AA)
+        cv2.circle(cel, (245, 215), 4, (255, 255, 255, 255), -1, cv2.LINE_AA)
+        cv2.circle(cel, (349, 215), 4, (255, 255, 255, 255), -1, cv2.LINE_AA)
+
+    if expression == "angry":
+        _stroke(cel, [(218, 188), (258, 201)], ink, 7)
+        _stroke(cel, [(342, 201), (382, 188)], ink, 7)
+    elif expression == "sad":
+        _stroke(cel, [(218, 194), (258, 184)], ink, 6)
+        _stroke(cel, [(342, 184), (382, 194)], ink, 6)
+    elif expression != "sleepy":
+        _stroke(cel, [(220, 190), (255, 184)], ink, 5)
+        _stroke(cel, [(345, 184), (380, 190)], ink, 5)
+
+    if expression == "surprised":
+        _ellipse(cel, (300, 286), (18, 25), ink, ink, 2)
+    elif expression == "sad":
+        cv2.ellipse(cel, (300, 282), (27, 16), 0, 205, 335, (*ink, 255), 5, cv2.LINE_AA)
+    elif expression == "angry":
+        cv2.ellipse(cel, (300, 278), (25, 12), 0, 200, 340, (*ink, 255), 5, cv2.LINE_AA)
+    elif expression == "sleepy":
+        _stroke(cel, [(280, 278), (300, 283), (320, 278)], ink, 4)
+    elif expression == "neutral":
+        _stroke(cel, [(278, 282), (322, 282)], ink, 5)
+    else:
+        cv2.ellipse(cel, (300, 270), (29, 22), 0, 15, 165, (*ink, 255), 5, cv2.LINE_AA)
+
+    # Cheeks and optional simple scarf.
+    cv2.ellipse(cel, (205, 270), (20, 9), 0, 0, 360, (238, 139, 139, 150), -1, cv2.LINE_AA)
+    cv2.ellipse(cel, (395, 270), (20, 9), 0, 0, 360, (238, 139, 139, 150), -1, cv2.LINE_AA)
+    if s.get("accessory", "scarf") == "scarf":
+        scarf = _color(s.get("accessory_color", "accent2"), palette, (117, 185, 232))
+        _shape(cel, [(225, 365), (300, 385), (375, 365), (360, 405),
+                     (300, 425), (240, 405)], scarf, ink, 4)
+        _shape(cel, [(300, 410), (325, 425), (302, 465), (280, 425)],
+               secondary, ink, 3)
+    elif s.get("accessory") not in (None, "none"):
+        raise ValueError("accessory must be scarf or none")
+    return cel
+
+
+def render_character(frame, palette, spec=None, expression=None,
+                     center=(0.5, 0.58), scale=0.72):
+    """Composite one character cel into a uint8 RGB frame."""
+    if frame.ndim != 3 or frame.shape[2] != 3 or frame.dtype != np.uint8:
+        raise ValueError("frame must be a uint8 RGB image")
+    if not 0.1 <= float(scale) <= 1.5:
+        raise ValueError("scale must be between 0.1 and 1.5")
+    cel = draw_character_cel(spec or DEFAULT_CHARACTER, palette, expression)
+    h, w = frame.shape[:2]
+    cw = max(1, int(w * float(scale)))
+    ch = max(1, int(cw * cel.shape[0] / cel.shape[1]))
+    cel = cv2.resize(cel, (cw, ch), interpolation=cv2.INTER_AREA)
+    x = int(w * center[0] - cw/2)
+    y = int(h * center[1] - ch/2)
+    x0, y0 = max(0, x), max(0, y)
+    x1, y1 = min(w, x+cw), min(h, y+ch)
+    if x0 >= x1 or y0 >= y1:
+        return frame
+    src = cel[y0-y:y1-y, x0-x:x1-x]
+    alpha = src[..., 3:4].astype(np.float32) / 255.0
+    frame[y0:y1, x0:x1] = np.clip(
+        frame[y0:y1, x0:x1].astype(np.float32)*(1-alpha) +
+        src[..., :3].astype(np.float32)*alpha, 0, 255
+    ).astype(np.uint8)
+    return frame
