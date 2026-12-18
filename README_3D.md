@@ -10,9 +10,9 @@ Install Python 3.10+, NumPy, OpenCV and FFmpeg (ffmpeg.exe must be on PATH). Fro
     python -m unittest discover -s tests -v
     python tools/render3d.py --style "Cartoon 3D" --out dist/cartoon-test.mp4
 
-Or render an editable JSON scene:
+Or render the editable generic character scene:
 
-    python tools/render3d.py --scene examples/cartoon_test.json --style "Cartoon 3D" --out dist/cartoon-json.mp4
+    python tools/render3d.py --scene examples/generic_character_3d.json --style "Cartoon 3D" --out dist/cartoon-json.mp4
 
 ## Documentation
 
