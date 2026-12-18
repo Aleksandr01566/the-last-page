@@ -90,7 +90,8 @@ def load_project(path):
             cursor += subproject["frames"]
         return {"width": reference[0], "height": reference[1], "fps": reference[2],
                 "frames": cursor, "shots": shots,
-                "audio": _load_audio_config(data.get("audio"), path.parent),\n                "art_style": data.get("art_style", "storybook")}
+                "audio": _load_audio_config(data.get("audio"), path.parent),
+                "art_style": data.get("art_style", "storybook")}
     width = int(data.get("width", 960))
     height = int(data.get("height", 540))
     fps = int(data.get("fps", 24))
