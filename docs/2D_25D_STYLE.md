@@ -14,4 +14,4 @@ python examples/render_2d25d_sample.py --palette pastel
 python examples/render_2d25d_sample.py --palette warm
 ```
 
-The frame combines an opaque painted sky, transparent hill/village/tree plates at different world depths, and a flat 2D fox cel drawn as a screen-space character. The 2.5D planes use the perspective camera; the character remains 2D. This is a technical style prototype, not a finished production character or approved final art direction.
+The frame combines an opaque painted sky, transparent hill/village/tree plates at different world depths, and a reusable procedural 2D character cel drawn as a screen-space actor. The 2.5D planes use the perspective camera; the character remains 2D. This is a technical style prototype, not a finished production character or approved final art direction.
