@@ -1,4 +1,7 @@
 name: Cartoon 3D tests
+concurrency:
+  group: cartoon-engine-${{ github.ref }}
+  cancel-in-progress: true
 on:
   push:
     branches: [feature/cartoon-3d-style]
