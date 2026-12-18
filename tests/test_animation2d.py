@@ -38,6 +38,17 @@ class TestCharacterAnimation2D(unittest.TestCase):
         self.assertEqual(last["right_arm"], 25)
         self.assertEqual(last["expression"], "happy")
 
+
+    def test_track_rejects_non_finite_fps_frames_and_channels(self):
+        with self.assertRaises(ValueError):
+            CharacterTrack([{"frame": 0}], fps=float("nan"))
+        with self.assertRaises(ValueError):
+            CharacterTrack([{"frame": 1.5}])
+        with self.assertRaises(ValueError):
+            CharacterTrack([{"frame": 0, "bob": float("inf")}])
+        with self.assertRaises(ValueError):
+            CharacterTrack([{"frame": 0}]).evaluate(float("nan"))
+
     def test_track_rejects_duplicate_or_negative_frames(self):
         with self.assertRaises(ValueError):
             CharacterTrack([{"frame": 0}, {"frame": 0}])
