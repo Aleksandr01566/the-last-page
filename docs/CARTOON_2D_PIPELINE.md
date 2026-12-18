@@ -38,7 +38,10 @@ pipeline demonstration, not finished broadcast-quality character art.
 - `actors`: unique `id`, character design JSON, normalized `center`, `scale`,
   keyframed performance, optional blink timing and dialogue viseme cues.
 - Actor keyframes support the documented body/face channels. They also accept
-  `center_x`, `center_y` and `scale` for animated screen-space placement.
+  `center_x`, `center_y` and `scale` for animated screen-space placement, plus
+  `left_hand_target_x/y` and `right_hand_target_x/y` scene-pixel targets for
+  two-bone arm IK. The sample parcel handoff uses these targets so both hands
+  meet at the transfer point.
 - `props`: `rect` or `ellipse`, dimensions, fill/outline, keyframes, and
   optional `giver`/`receiver` actor IDs for hand-to-hand attachment.
 - Prop attachment keys can use `giver_left_hand`, `giver_right_hand`,
