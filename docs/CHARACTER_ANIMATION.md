@@ -28,6 +28,27 @@ Head rotation is clamped to a modest range to keep the 2D cut-out readable.
 The renderer is still a stylised cut-out prototype: joints are drawn as
 connected segments, not a deforming mesh, and occlusion/foreshortening are not
 physically solved.
-This is a deterministic pose track, not yet a full articulated skeleton:
-independent elbow/knee joints, hand poses, head rotation and dialogue-driven
-lip-sync remain subsequent work.
+Timed dialogue can be supplied separately from the body performance:
+
+```python
+from lp.dialogue2d import DialogueTrack
+
+line = DialogueTrack([
+    {"start": 0.00, "duration": 0.08, "viseme": "M"},
+    {"start": 0.08, "duration": 0.12, "viseme": "A"},
+    {"start": 0.20, "duration": 0.10, "viseme": "O"},
+], fps=24)
+
+render_character_at_frame(frame, palette, character_spec, performance,
+                           frame_index=8, dialogue=line)
+```
+
+Cue times and durations are in seconds. Cues must be sorted and may not
+overlap; gaps are rendered as the `rest` viseme. The dialogue track's fps
+converts render-frame indices to seconds. When supplied, dialogue cues
+override the pose track's `viseme` channel. The system uses manually supplied
+viseme timings; it does not yet extract phonemes from audio or generate
+timestamps from speech recognition.
+
+This remains a deterministic 2D cut-out prototype, not a full deformable
+skeleton. Joint connections, occlusion and foreshortening are simplified.
