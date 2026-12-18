@@ -1,13 +1,13 @@
 """python tools/master.py [--crf 12] [--jobs 8] -> dist/the-last-page-16x9.mp4
 First-generation 16:9 master: every frame rendered from source and piped straight into one H.264 encode, soundtrack muxed."""
-import os, sys, time, argparse, importlib, subprocess
+import os, sys, time, argparse, importlib, subprocess, shutil
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..')); sys.path.insert(0, ROOT); os.chdir(ROOT)
 os.environ.setdefault('NUMBA_NUM_THREADS', '2')
 for d in ('cache', 'out', 'dist'): os.makedirs(d, exist_ok=True)
 import numpy as np, cv2
 from multiprocessing import Pool
 from lp import comp, W, H
-FF = os.path.join(ROOT, '.mm/env/bin/ffmpeg'); S = None
+FF = os.path.join(ROOT, '.mm/env/bin/ffmpeg') if os.path.isfile(os.path.join(ROOT, '.mm/env/bin/ffmpeg')) else (shutil.which('ffmpeg') or 'ffmpeg'); S = None
 
 
 def init(name):
