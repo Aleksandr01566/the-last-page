@@ -273,7 +273,7 @@
           "x": 0,
           "y": 0,
           "rotation": -8,
-          "attachment": "mira_right_hand",
+          "attachment": "giver_right_hand",
           "offset": [
             14,
             -5
@@ -284,7 +284,7 @@
           "x": 0,
           "y": 0,
           "rotation": 0,
-          "attachment": "mira_right_hand",
+          "attachment": "giver_right_hand",
           "offset": [
             14,
             -5
@@ -295,7 +295,7 @@
           "x": 0,
           "y": 0,
           "rotation": 2,
-          "attachment": "tomo_left_hand",
+          "attachment": "receiver_left_hand",
           "offset": [
             -8,
             -5
@@ -306,7 +306,7 @@
           "x": 0,
           "y": 0,
           "rotation": 5,
-          "attachment": "tomo_left_hand",
+          "attachment": "receiver_left_hand",
           "offset": [
             -8,
             -5
