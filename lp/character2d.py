@@ -381,7 +381,7 @@ def arm_ik_angles(side, target, spec=None, bend=1.0):
     lower_angle = math.atan2(float(clamped_target[1]-elbow[1]),
                              float(clamped_target[0]-elbow[0]))
     root_angle = math.degrees(upper_angle-base_upper)
-    joint_angle = math.degrees(lower_angle-base_lower-root_angle)
+    joint_angle = math.degrees(lower_angle-base_lower-math.radians(root_angle))
     root_channel = "left_arm" if side == "left" else "right_arm"
     elbow_channel = "left_elbow" if side == "left" else "right_elbow"
     return {root_channel: root_angle, elbow_channel: joint_angle}
