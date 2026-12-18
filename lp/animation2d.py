@@ -4,6 +4,7 @@ A track is a list of frame-indexed dictionaries. Numeric channels interpolate
 smoothly; expression, mouth and blink channels switch at the nearest key.
 """
 from copy import deepcopy
+import math
 
 
 class CharacterTrack:
@@ -60,6 +61,8 @@ class AutoBlinkTrack:
         self.interval = float(interval_seconds)
         self.duration = float(duration_seconds)
         self.phase = float(phase_seconds)
+        if not all(math.isfinite(v) for v in (self.fps, self.interval, self.duration, self.phase)):
+            raise ValueError("blink timing values must be finite")
         if self.fps <= 0 or self.interval <= 0 or self.duration <= 0:
             raise ValueError("fps, blink interval and duration must be positive")
         if self.duration >= self.interval:
@@ -78,6 +81,9 @@ def gaze_towards(origin, target, max_x=8, max_y=6):
     Coordinates use the same screen-space orientation as the rendered frame:
     positive x points right and positive y points down.
     """
+    max_x, max_y = float(max_x), float(max_y)
+    if not math.isfinite(max_x) or not math.isfinite(max_y) or max_x < 0 or max_y < 0:
+        raise ValueError("gaze limits must be finite and non-negative")
     ox, oy = float(origin[0]), float(origin[1])
     tx, ty = float(target[0]), float(target[1])
     dx, dy = tx - ox, ty - oy
@@ -101,7 +107,7 @@ def render_character_at_frame(frame, palette, spec, track, frame_index,
     mouth = channels.pop("mouth", None)
     if dialogue is not None:
         channels["viseme"] = dialogue.viseme_at_frame(frame_index)
-    if auto_blink is not None:
+    if auto_blink is not None and "blink" not in channels:
         channels["blink"] = auto_blink.evaluate(frame_index)
     return render_character(frame, palette, spec, expression, center, scale,
                             pose=channels, mouth_shape=mouth)
