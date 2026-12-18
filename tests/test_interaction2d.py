@@ -1,6 +1,7 @@
 import unittest
 
-from lp.interaction2d import PropInteractionTrack, evaluate_prop_for_character
+from lp.interaction2d import (PropInteractionTrack, evaluate_prop_for_character,
+                              evaluate_prop_between_characters)
 from lp.animation2d import CharacterTrack
 from lp.character2d import character_spec
 
@@ -62,6 +63,55 @@ class TestPropInteractionTrack(unittest.TestCase):
                             (later["x"], later["y"]))
         self.assertEqual(first["attachment"], "right_hand")
         self.assertEqual(later["attachment"], "right_hand")
+
+
+    def test_prop_handoff_between_two_animated_characters(self):
+        giver = CharacterTrack([
+            {"frame": 0, "right_arm": -5, "right_elbow": 5},
+            {"frame": 20, "right_arm": -35, "right_elbow": 20},
+        ])
+        receiver = CharacterTrack([
+            {"frame": 0, "left_arm": 35, "left_elbow": -10},
+            {"frame": 20, "left_arm": 5, "left_elbow": -25},
+        ])
+        prop = PropInteractionTrack([
+            {"frame": 0, "x": 0, "y": 0,
+             "attachment": "giver_right_hand", "offset": [4, -2]},
+            {"frame": 20, "x": 0, "y": 0,
+             "attachment": "receiver_left_hand", "offset": [4, -2]},
+        ])
+        first = evaluate_prop_between_characters(
+            prop, 0, character_spec(), giver, character_spec(), receiver,
+            frame_size=(640, 360))
+        last = evaluate_prop_between_characters(
+            prop, 20, character_spec(), giver, character_spec(), receiver,
+            frame_size=(640, 360))
+        self.assertEqual(first["attachment"], "giver_right_hand")
+        self.assertEqual(last["attachment"], "receiver_left_hand")
+        self.assertNotEqual((first["x"], first["y"]), (last["x"], last["y"]))
+
+    def test_handoff_attachment_changes_at_midpoint(self):
+        giver = CharacterTrack([{"frame": 0}, {"frame": 20}])
+        receiver = CharacterTrack([{"frame": 0}, {"frame": 20}])
+        prop = PropInteractionTrack([
+            {"frame": 0, "x": 0, "y": 0,
+             "attachment": "giver_right_hand"},
+            {"frame": 20, "x": 0, "y": 0,
+             "attachment": "receiver_left_hand"},
+        ])
+        before = evaluate_prop_between_characters(
+            prop, 9, character_spec(), giver, character_spec(), receiver)
+        after = evaluate_prop_between_characters(
+            prop, 11, character_spec(), giver, character_spec(), receiver)
+        self.assertEqual(before["attachment"], "giver_right_hand")
+        self.assertEqual(after["attachment"], "receiver_left_hand")
+
+    def test_unknown_actor_hand_attachment_is_rejected(self):
+        with self.assertRaises(ValueError):
+            PropInteractionTrack([
+                {"frame": 0, "x": 0, "y": 0,
+                 "attachment": "third_actor_right_hand"},
+            ])
 
     def test_invalid_keyframes_are_rejected(self):
         with self.assertRaises(ValueError):
