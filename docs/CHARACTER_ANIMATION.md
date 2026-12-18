@@ -17,9 +17,13 @@ render_character_at_frame(frame, palette, character_spec, performance, frame_ind
 
 Supported channels: `expression`, `mouth` (`auto`, `closed`, `open`, `wide`,
 `round`, `frown`, `smile`), `blink`, `bob`, `left_arm`, `right_arm`,
-`left_leg` and `right_leg`. Limb channels are angles in degrees, applied around
-the shoulder/hip pivot. The renderer is still a stylised cut-out prototype;
-elbow/knee sub-joints, hand poses and head rotation are not implemented yet.
+`left_leg`, `right_leg`, `left_elbow`, `right_elbow`, `left_knee`,
+`right_knee`, `head_rotation`, `left_hand` and `right_hand`. Limb and joint
+channels are angles in degrees. Hand poses are `open`, `fist` or `point`.
+Head rotation is clamped to a modest range to keep the 2D cut-out readable.
+The renderer is still a stylised cut-out prototype: joints are drawn as
+connected segments, not a deforming mesh, and occlusion/foreshortening are not
+physically solved.
 This is a deterministic pose track, not yet a full articulated skeleton:
 independent elbow/knee joints, hand poses, head rotation and dialogue-driven
 lip-sync remain subsequent work.
