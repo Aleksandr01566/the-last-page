@@ -38,6 +38,28 @@ def _rgb(value, fallback):
     return fallback
 
 
+def _load_audio_config(value, base_dir):
+    if value is None:
+        return None
+    if isinstance(value, str):
+        value = {"file": value}
+    if not isinstance(value, dict) or not value.get("file"):
+        raise ValueError("audio must be a file path or an object with a file field")
+    audio_path = Path(value["file"])
+    if not audio_path.is_absolute():
+        audio_path = base_dir / audio_path
+    if not audio_path.is_file():
+        raise ValueError("audio file does not exist: %s" % audio_path)
+    volume = float(value.get("volume", 1.0))
+    start = float(value.get("start_seconds", 0.0))
+    if not math.isfinite(volume) or volume < 0 or volume > 4:
+        raise ValueError("audio volume must be finite and between 0 and 4")
+    if not math.isfinite(start) or start < 0:
+        raise ValueError("audio start_seconds must be finite and non-negative")
+    return {"file": str(audio_path.resolve()), "volume": volume,
+            "start_seconds": start}
+
+
 def load_project(path):
     """Load and validate a JSON cartoon project; cache its static background."""
     path = Path(path)
@@ -65,7 +87,8 @@ def load_project(path):
                           "project": subproject})
             cursor += subproject["frames"]
         return {"width": reference[0], "height": reference[1], "fps": reference[2],
-                "frames": cursor, "shots": shots}
+                "frames": cursor, "shots": shots,
+                "audio": _load_audio_config(data.get("audio"), path.parent)}
     width = int(data.get("width", 960))
     height = int(data.get("height", 540))
     fps = int(data.get("fps", 24))
@@ -165,7 +188,8 @@ def load_project(path):
             raise ValueError("camera keyframe values must be finite and focal must be positive")
     return {"width": width, "height": height, "fps": fps, "frames": frames,
             "palette": palette, "stage": stage, "actors": actors, "props": props,
-            "camera_keyframes": camera_keys}
+            "camera_keyframes": camera_keys,
+            "audio": _load_audio_config(data.get("audio"), path.parent)}
 
 
 def _draw_prop(frame, prop, transform):
@@ -287,9 +311,20 @@ def render_video(project, output, quality="medium"):
                    "high": ("slow", "16")}[quality]
     command = [ffmpeg, "-y", "-v", "error", "-f", "rawvideo",
                "-pix_fmt", "rgb24", "-s", f"{project['width']}x{project['height']}",
-               "-r", str(project["fps"]), "-i", "-", "-an", "-c:v", "libx264",
-               "-preset", preset, "-crf", crf, "-pix_fmt", "yuv420p",
-               "-movflags", "+faststart", str(output)]
+               "-r", str(project["fps"]), "-i", "-"]
+    audio = project.get("audio")
+    duration = project["frames"] / project["fps"]
+    if audio:
+        if audio["start_seconds"] > 0:
+            command.extend(["-ss", str(audio["start_seconds"])])
+        command.extend(["-i", audio["file"], "-map", "0:v:0", "-map", "1:a:0",
+                        "-af", f"volume={audio['volume']},apad,atrim=duration={duration:.6f}",
+                        "-c:a", "aac", "-b:a", "192k"])
+    else:
+        command.append("-an")
+    command.extend(["-c:v", "libx264", "-preset", preset, "-crf", crf,
+                    "-pix_fmt", "yuv420p", "-t", f"{duration:.6f}",
+                    "-movflags", "+faststart", str(output)])
     process = subprocess.Popen(command, stdin=subprocess.PIPE)
     try:
         for index in range(project["frames"]):
