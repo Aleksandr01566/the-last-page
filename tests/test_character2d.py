@@ -1,6 +1,6 @@
 import unittest
 import numpy as np
-from lp.character2d import (character_spec, character_hand_positions, draw_character_cel,
+from lp.character2d import (character_spec, character_hand_positions, arm_ik_for_scene_target, draw_character_cel,
                             render_character, EXPRESSIONS)
 from lp.style2d import get_palette
 
@@ -58,6 +58,29 @@ class TestCharacter2D(unittest.TestCase):
         frame = np.zeros((360, 640, 3), np.uint8)
         render_character(frame, get_palette("warm"), character_spec(), "happy")
         self.assertGreater(np.count_nonzero(frame), 1000)
+
+
+    def test_two_bone_arm_ik_reaches_scene_target(self):
+        spec = character_spec()
+        center, scale, size = (0.5, 0.60), 0.58, (960, 540)
+        width, height = size
+        cel_width = int(width*scale)
+        cel_height = int(cel_width*700/600)
+        left, top = width*center[0]-cel_width/2, height*center[1]-cel_height/2
+        target = (left+350*cel_width/600, top+500*cel_height/700)
+        channels = arm_ik_for_scene_target(
+            "right", target, spec=spec, center=center, scale=scale,
+            frame_size=size)
+        hands = character_hand_positions(
+            spec, pose=channels, center=center, scale=scale, frame_size=size)
+        self.assertAlmostEqual(hands["right_hand"][0], target[0], places=3)
+        self.assertAlmostEqual(hands["right_hand"][1], target[1], places=3)
+
+    def test_arm_ik_rejects_invalid_side_and_bend(self):
+        with self.assertRaises(ValueError):
+            arm_ik_for_scene_target("middle", (100, 100))
+        with self.assertRaises(ValueError):
+            arm_ik_for_scene_target("left", (100, 100), bend=0)
 
     def test_hand_positions_follow_arm_pose(self):
         base = character_hand_positions(character_spec(), frame_size=(640, 360))
