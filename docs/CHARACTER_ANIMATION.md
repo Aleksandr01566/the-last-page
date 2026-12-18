@@ -15,8 +15,11 @@ performance = CharacterTrack([
 render_character_at_frame(frame, palette, character_spec, performance, frame_index=10)
 ```
 
-Supported first-pass channels: `expression`, `mouth` (`auto`, `closed`,
-`open`, `wide`, `round`, `frown`, `smile`), `blink` and `bob`.
+Supported channels: `expression`, `mouth` (`auto`, `closed`, `open`, `wide`,
+`round`, `frown`, `smile`), `blink`, `bob`, `left_arm`, `right_arm`,
+`left_leg` and `right_leg`. Limb channels are angles in degrees, applied around
+the shoulder/hip pivot. The renderer is still a stylised cut-out prototype;
+elbow/knee sub-joints, hand poses and head rotation are not implemented yet.
 This is a deterministic pose track, not yet a full articulated skeleton:
 independent elbow/knee joints, hand poses, head rotation and dialogue-driven
 lip-sync remain subsequent work.
