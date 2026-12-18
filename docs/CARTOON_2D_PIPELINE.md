@@ -45,7 +45,8 @@ art-directable.
 
 ## Project format
 
-- `width`, `height`, `fps`, `frames`, `palette`: render settings.\n- `art_style`: `storybook` (default), or `clean`. `paint_quality`: `draft`, `medium` (default), or `high`.
+- `width`, `height`, `fps`, `frames`, `palette`: render settings.
+- `art_style`: `storybook` (default), or `clean`. `paint_quality`: `draft`, `medium` (default), or `high`.
 - `camera_keyframes`: optional frame-indexed 3D `eye`/`target` and focal length. Position and focal length interpolate smoothly, producing 2.5D parallax camera moves.
 - `background_layers`: optional local PNG/JPEG RGB or RGBA plates with `image`, `depth`, and optional world dimensions, `bottom`, `fog` and `name`. Paths are relative to the project JSON file. The top image row remains the top of the projected plate. If omitted, the built-in painted village plates are used.
 - `actors`: unique `id`, character design JSON, keyframed performance,
