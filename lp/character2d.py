@@ -395,8 +395,10 @@ def arm_ik_for_scene_target(side, target, spec=None, pose=None,
         raise ValueError("scale must be between 0.1 and 1.5")
     if len(frame_size) != 2 or min(int(frame_size[0]), int(frame_size[1])) <= 0:
         raise ValueError("frame_size must be (width, height) with positive values")
-    if len(center) != 2:
-        raise ValueError("center must contain normalized x and y")
+    if len(center) != 2 or not all(np.isfinite(float(v)) for v in center):
+        raise ValueError("center must contain two finite normalized coordinates")
+    if len(target) != 2 or not all(np.isfinite(float(v)) for v in target):
+        raise ValueError("target must contain two finite scene coordinates")
     width, height = int(frame_size[0]), int(frame_size[1])
     cel_width = max(1, int(width*float(scale)))
     cel_height = max(1, int(cel_width*700/600))
@@ -428,8 +430,8 @@ def character_hand_positions(spec=None, pose=None, center=(0.5, 0.58),
         raise ValueError("scale must be between 0.1 and 1.5")
     if len(frame_size) != 2 or min(int(frame_size[0]), int(frame_size[1])) <= 0:
         raise ValueError("frame_size must be (width, height) with positive values")
-    if len(center) != 2:
-        raise ValueError("center must contain normalized x and y")
+    if len(center) != 2 or not all(np.isfinite(float(v)) for v in center):
+        raise ValueError("center must contain two finite normalized coordinates")
     bw = float(np.clip(s.get("body_width", .78), .45, 1.15))
     half = int(150 * bw)
     left = _articulated_chain([(300-half+8, 415), (220, 455), (132, 505)],
