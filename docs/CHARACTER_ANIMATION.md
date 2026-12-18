@@ -78,3 +78,37 @@ in scene coordinates. Non-finite or negative gaze limits are rejected. The new `
 attached cut-out parts within a limited range. These are stylised 2D
 approximations, not full-body inverse kinematics or physically based motion.
 
+
+## Prop movement and hand attachment
+
+`PropInteractionTrack` animates a prop in scene coordinates. Use world
+coordinates while the prop is free, switch to a hand attachment while it is
+held, then return to world coordinates when it is released. The scene renderer
+supplies the character's current hand positions on every frame:
+
+```python
+from lp.interaction2d import PropInteractionTrack
+
+prop = PropInteractionTrack([
+    {"frame": 0, "x": 420, "y": 260, "rotation": 0},
+    {"frame": 12, "x": 300, "y": 340, "attachment": "right_hand",
+     "offset": [18, 8]},
+    {"frame": 48, "x": 300, "y": 340, "attachment": "right_hand",
+     "offset": [18, 8]},
+    {"frame": 60, "x": 520, "y": 360, "rotation": 25},
+])
+
+# hand_positions are scene-space coordinates calculated by the scene/actor
+# layout for this frame; attached props follow that hand plus the local offset.
+transform = prop.evaluate(24, {
+    "right_hand": (350, 330),
+})
+```
+
+`attachment` may be `left_hand`, `right_hand` or `None`.
+Position and rotation interpolate with smoothstep; attachment switches at the
+midpoint of a key interval. An attached prop requires the matching hand
+position. This is a transform/attachment primitive, not a complete grasp
+solver: it does not detect collisions, calculate finger contact, or infer hand
+positions from a character rig. The caller must pass consistent scene-space
+hand coordinates and render the prop at the returned transform.
