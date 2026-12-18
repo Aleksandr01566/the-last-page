@@ -113,6 +113,26 @@ class TestCharacterAnimation2D(unittest.TestCase):
                                   track, 0, auto_blink=blink)
         self.assertFalse(np.array_equal(open_frame, blink_frame))
 
+    def test_authored_blink_key_overrides_automatic_cycle(self):
+        palette = get_palette("bright")
+        authored_open = np.zeros((360, 640, 3), np.uint8)
+        authored_closed = np.zeros((360, 640, 3), np.uint8)
+        blink = AutoBlinkTrack(fps=10, interval_seconds=1,
+                               duration_seconds=.2)
+        open_track = CharacterTrack([{"frame": 0, "blink": False}])
+        closed_track = CharacterTrack([{"frame": 0, "blink": True}])
+        render_character_at_frame(authored_open, palette, character_spec(),
+                                  open_track, 0, auto_blink=blink)
+        render_character_at_frame(authored_closed, palette, character_spec(),
+                                  closed_track, 0, auto_blink=blink)
+        self.assertFalse(np.array_equal(authored_open, authored_closed))
+
+    def test_blink_and_gaze_reject_non_finite_parameters(self):
+        with self.assertRaises(ValueError):
+            AutoBlinkTrack(interval_seconds=float("nan"))
+        with self.assertRaises(ValueError):
+            gaze_towards((0, 0), (1, 1), max_x=float("inf"))
+
     def test_track_renders_character_frame(self):
         frame = np.zeros((360, 640, 3), np.uint8)
         track = CharacterTrack([
