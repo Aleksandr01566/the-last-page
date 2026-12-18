@@ -23,6 +23,46 @@ class Cartoon2DPipelineTests(unittest.TestCase):
         self.assertGreater(float(middle.f), float(start.f))
         self.assertLess(float(middle.f), float(end.f))
 
+
+    def test_multi_shot_playlist_concatenates_scene_projects(self):
+        import json
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            first = {"width": 320, "height": 180, "fps": 24, "frames": 2,
+                     "background": "#ff0000"}
+            second = {"width": 320, "height": 180, "fps": 24, "frames": 3,
+                      "background": "#0000ff"}
+            (root / "one.json").write_text(json.dumps(first), encoding="utf-8")
+            (root / "two.json").write_text(json.dumps(second), encoding="utf-8")
+            playlist = {"shots": [{"project": "one.json"}, {"project": "two.json"}]}
+            (root / "playlist.json").write_text(json.dumps(playlist), encoding="utf-8")
+            project = load_project(root / "playlist.json")
+            self.assertEqual(project["frames"], 5)
+            self.assertEqual(len(project["shots"]), 2)
+            self.assertEqual(render_frame(project, 4).shape, (180, 320, 3))
+            with self.assertRaises(ValueError):
+                render_frame(project, 5)
+
+    def test_custom_background_plate_is_loaded_from_project_folder(self):
+        import json
+        import tempfile
+        from pathlib import Path
+        import cv2
+        import numpy as np
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            plate = np.zeros((180, 320, 3), dtype=np.uint8)
+            plate[:] = (20, 120, 220)
+            cv2.imwrite(str(root / "plate.png"), plate)
+            data = {"width": 320, "height": 180, "fps": 24, "frames": 1,
+                    "background_layers": [{"image": "plate.png", "depth": 16}]}
+            (root / "scene.json").write_text(json.dumps(data), encoding="utf-8")
+            project = load_project(root / "scene.json")
+            self.assertEqual(len(project["stage"].layers), 1)
+            self.assertEqual(render_frame(project, 0).shape, (180, 320, 3))
+
     def test_invalid_frame_dimensions_are_rejected(self):
         import json
         import tempfile
