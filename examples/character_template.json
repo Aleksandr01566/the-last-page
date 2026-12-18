@@ -5,12 +5,15 @@
   "skin_color": "skin",
   "hair_color": "accent3",
   "eye_color": "ink",
-  "head_scale": 1.0,
+  "head_scale": 1,
   "body_width": 0.78,
   "body_height": 0.88,
   "ear_style": "round",
   "hair_style": "tuft",
   "body_shape": "soft",
   "accessory": "scarf",
-  "expression": "happy"
+  "expression": "happy",
+  "head_shape": "round",
+  "headwear": "none",
+  "face_accessory": "none"
 }
