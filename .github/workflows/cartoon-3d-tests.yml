@@ -19,6 +19,8 @@ jobs:
       - run: python tools/render_cartoon2d.py --project examples/cartoon_short.json --still 48 --out dist/ci-cartoon-short.png
       - run: python tools/render_cartoon2d.py --project examples/cartoon_episode.json --still 160 --out dist/ci-cartoon-episode.png
       - run: python tools/render_cartoon2d.py --project examples/cartoon_short.json --out dist/ci-cartoon-short.mp4 --quality draft
+      - run: python tools/render_cartoon2d.py --project examples/2d25d_15s_scene.json --still 180 --out dist/ci-2d25d-15s-preview.png
+      - run: python tools/render_cartoon2d.py --project examples/2d25d_15s_scene.json --out dist/ci-2d25d-15s-scene.mp4 --quality draft
       - uses: actions/upload-artifact@v4
         with:
           name: 2d25d-sample-frame
@@ -27,4 +29,6 @@ jobs:
             dist/ci-cartoon-short.png
             dist/ci-cartoon-episode.png
             dist/ci-cartoon-short.mp4
+            dist/ci-2d25d-15s-preview.png
+            dist/ci-2d25d-15s-scene.mp4
           if-no-files-found: error
